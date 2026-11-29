@@ -110,6 +110,7 @@ Covered scenarios and byte-exact replies:
 | lobby-gate get-wait-info cmd 28 (authed) | `0e001e0001000000000000000400` | identical |
 | lobby-gate giveup-wait cmd 31 (authed) | `0e00210001000000000000000400` | identical |
 | gamed kick/create/delete/restore failure cmds 16/22/25/28 | no reply | no reply; same log file/line/tag |
+| gamed logout/kick/create/delete job-init cmds 12/15/21/24 | no reply | no reply; identical log records at `LobbyGamePacketHandler.cpp` 520/578/638/694 |
 | rejection paths (versions/ids) | matching reason codes | matching reason codes |
 
 The world-info replies are composed at runtime from the rows returned by
@@ -133,10 +134,10 @@ byte-identical to the original in the final differential run.
 * The lobby-gate hello is composed from live world/cluster/config data but omits the optional
   mileage schedule sections (mileage is disabled in the shipped config). With mileage enabled
   those trailing fields would need additional DB-driven composition.
-* Character create/delete/restore/kick **failure notifications** (gamed 16/22/25/28) and the
-  wait-queue/giveup state machines (lobby-gate 28/31) are implemented; the full job state
-  machines that *initiate* those operations, plus guild, matching and mileage jobs, and the
-  NP STS protocol are not.
+* Character logout/kick/create/delete **initiation and OK paths** (gamed 12/15/21/24) and the
+  failure notifications (16/22/25/28) are implemented with a job registry and exact log sites.
+  Guild, matching, mileage jobs and the NP STS protocol are still not implemented (their
+  handlers are internal peer-daemon callbacks not reachable on this install's listen ports).
 * Some post-config framework runtime lines differ in ordering from the original's internal
   session/NP output. Daemon-list, game-world, season-schedule, service-item candidates,
   banned-word-filter and lobby-stats records are now emitted from live config/DB data; only

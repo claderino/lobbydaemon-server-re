@@ -51,7 +51,13 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    the shipped config files and DB rows; the captured-text table now only holds the remaining
    framework-level records (contents-rule config, locale, object-pool registrations, network
    setup).
-7. **Service state machines** — per-session gate/game state tracks hello authentication.
+7. **Job initiation / OK state machines** — the second half of the gamed command table
+   (16-byte slots, cmd = slot+1) exposes cmds 12 (logout notify), 15 (kick ok), 21
+   (create-character ok, format `hqhhh`) and 24 (delete-character ok). They are implemented with
+   a job registry (unknown tid → the original's `execute task/job fail` path) and emit the exact
+   `LobbyGamePacketHandler.cpp` log records (520/578/638/694). `tests/e2e/run_diff.ps1` now
+   compares those normalized log lines as well as wire replies.
+8. **Service state machines** — per-session gate/game state tracks hello authentication.
    The lobby-gate wait-queue handlers (cmd 28 get-wait-info / 31 giveup-wait) look up a
    cli-session and, when none exists, reply `cmd+2` with reason 4; the "lost connection"
    notify (cmd 19) logs and produces no reply. The gamed job-failure handlers (16 kick,

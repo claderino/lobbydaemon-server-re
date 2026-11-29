@@ -190,6 +190,76 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
             TheSeasonSchedule().Send(session, 2);  // composed from LobbyDB season rows
             return true;
         }
+        // Job-initiation / OK notifications from the game world (second half of the
+        // gamed command table at .data+0x1ba880: 16-byte slots, cmd = slot+1).
+        if (cmd == 12 || cmd == 15 || cmd == 21 || cmd == 24) {
+            std::map<blood::u64, GameState>::iterator gs = GameSessions().find(sid);
+            if (gs == GameSessions().end() || !gs->second.authed) {
+                LogNoHandler(L"GamedChannel.cpp", 160, L"gamed", cmd, sid);
+                return false;
+            }
+            blood::u16 wid = gs->second.wid;
+            if (cmd == 12) {  // logout notify, format "hqqi"
+                blood::u64 pcid = 0, cliKey = 0; blood::u32 f = 0;
+                short n = blood::Packet_Decompose(packet, "hqqi", &cmd, &pcid, &cliKey, &f);
+                if (n < 4) {
+                    blood::LogWrite(0, L"LobbyGamePacketHandler.cpp", 0x208,
+                        L"[%s], handle logout notify fail; decompose fail, channel-id:%I64d, pcid:0x%I64X, cli-key:0x%I64X",
+                        L"gamed", (long long)wid, (long long)pcid, (long long)cliKey);
+                } else {
+                    // No cli-session is registered in this install.
+                    blood::LogWrite(0, L"LobbyGamePacketHandler.cpp", 0x20e,
+                        L"[%s], handle logout notify fail; no such cli-session, channel-id:%I64d, pcid:0x%I64X, cli-key:0x%I64X",
+                        L"gamed", (long long)wid, (long long)pcid, (long long)cliKey);
+                }
+            } else if (cmd == 15) {  // kick ok, format "hqE"
+                blood::u64 tid = 0; blood::u16 f = 0;
+                short n = blood::Packet_Decompose(packet, "hqE", &cmd, &tid, &f);
+                bool known = Jobs().find(tid) != Jobs().end();
+                if (known) Jobs().erase(tid);
+                if (n < 3) {
+                    blood::LogWrite(0, L"LobbyGamePacketHandler.cpp", 0x23d,
+                        L"[%s], handle kick ok fail; decompose fail, wid:%d, tid:0x%I64X", L"gamed", wid, (long long)tid);
+                } else {
+                    blood::LogWrite(known ? 1 : 0, L"LobbyGamePacketHandler.cpp", known ? 0x246 : 0x242,
+                        known ? L"[%s], handle kick ok ok, wid:%d, tid:0x%I64X"
+                              : L"[%s], handle kick ok fail; execute task fail, wid:%d, tid:0x%I64X",
+                        L"gamed", wid, (long long)tid);
+                }
+            } else if (cmd == 21) {  // create character ok, format "hqiii"
+                blood::u64 tid = 0; blood::u16 job = 0, level = 0, showcase = 0;
+                short n = blood::Packet_Decompose(packet, "hqhhh", &cmd, &tid, &job, &level, &showcase);
+                bool known = Jobs().find(tid) != Jobs().end();
+                if (known) Jobs().erase(tid);
+                if (n < 5) {
+                    blood::LogWrite(0, L"LobbyGamePacketHandler.cpp", 0x279,
+                        L"[%s], handle create character ok fail; decompose fail, wid:%d, tid:0x%I64X, job:%d, level:%d, showcase-size:%d",
+                        L"gamed", wid, (long long)tid, job, level, showcase);
+                } else {
+                    blood::LogWrite(known ? 1 : 0, L"LobbyGamePacketHandler.cpp", known ? 0x282 : 0x27e,
+                        known ? L"[%s], handle create character ok ok,wid:%d, tid:0x%I64X, job:%d, level:%d, showcase-size:%d"
+                              : L"[%s], handle create character ok fail; execute job fail, wid:%d, tid:0x%I64X, job:%d, level:%d, showcase-size:%d",
+                        L"gamed", wid, (long long)tid, job, level, showcase);
+                }
+            } else {  // delete character ok, format "hqh"
+                blood::u64 tid = 0; blood::u16 level = 0;
+                short n = blood::Packet_Decompose(packet, "hqh", &cmd, &tid, &level);
+                bool known = Jobs().find(tid) != Jobs().end();
+                if (known) Jobs().erase(tid);
+                if (n < 3) {
+                    blood::LogWrite(0, L"LobbyGamePacketHandler.cpp", 0x2b1,
+                        L"[%s], handle delete character ok fail; decompose fail, wid:%d, tid:0x%I64X, level:%d",
+                        L"gamed", wid, (long long)tid, level);
+                } else {
+                    blood::LogWrite(known ? 1 : 0, L"LobbyGamePacketHandler.cpp", known ? 0x2ba : 0x2b6,
+                        known ? L"[%s], handle delete character ok ok, wid:%d, tid:0x%I64X, level:%d"
+                              : L"[%s], handle delete character ok fail; execute job fail, wid:%d, tid:0x%I64X, level:%d",
+                        L"gamed", wid, (long long)tid, level);
+                }
+            }
+            AbortSession(session);
+            return true;
+        }
         // Failure notifications from the game world: kick / create / delete / restore.
         // These are job state-machine transitions; they produce no wire reply.
         if (cmd == 16 || cmd == 22 || cmd == 25 || cmd == 28) {
