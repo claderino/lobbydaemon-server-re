@@ -52,6 +52,12 @@ void AbortSession(blood::Session* s) {
 LobbySessionHandler::LobbySessionHandler(const wchar_t* tag) : tag_(tag) {}
 
 bool LobbySessionHandler::OnAccept(blood::Session* session) {
+    if (wcscmp(tag_, L"manage") == 0) {
+        blood::LogWrite(3, L"ManageChannel.cpp", 21,
+                        L"[%s], accepted manager session, session-id:0x%I64X",
+                        L"manage", (long long)(session ? session->id : 0));
+        return true;
+    }
     blood::LogWrite(1, L"LobbySessionHandler.cpp", 61, L"[%s], 0x%.16I64X, session accepted",
                     tag_, session ? session->id : 0);
     return true;
@@ -119,7 +125,15 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
             session->Close(false);
             return true;
         }
-        LogNoHandler(L"ManageChannel.cpp", 78, L"manage", cmd, sid);
+        // The live manage channel accepts only cmds 1 and 4; every other command is
+        // rejected as an unknown handler type and the unauthenticated session is closed.
+        blood::LogWrite(0, L"ManageChannel.cpp", 115,
+                        L"[%s], handle packet fail; unknown handler type, cmd:%d, session-id:0x%I64X",
+                        L"manage", cmd, (long long)sid);
+        blood::LogWrite(0, L"ManageChannel.cpp", 45,
+                        L"[%s], not authed session closed, session-id:0x%I64X",
+                        L"manage", (long long)sid);
+        session->Close(false);
         return false;
     }
 

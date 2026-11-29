@@ -111,6 +111,7 @@ Covered scenarios and byte-exact replies:
 | lobby-gate giveup-wait cmd 31 (authed) | `0e00210001000000000000000400` | identical |
 | gamed kick/create/delete/restore failure cmds 16/22/25/28 | no reply | no reply; same log file/line/tag |
 | gamed logout/kick/create/delete job-init cmds 12/15/21/24 | no reply | no reply; identical log records at `LobbyGamePacketHandler.cpp` 520/578/638/694 |
+| manage cmds 5/8/11/14 (kick req, cleanup account/pc-id, retry mileage) | `ManageChannel.cpp,115` unknown handler type + session close | identical normalized log records |
 | rejection paths (versions/ids) | matching reason codes | matching reason codes |
 
 The world-info replies are composed at runtime from the rows returned by
@@ -136,8 +137,10 @@ byte-identical to the original in the final differential run.
   those trailing fields would need additional DB-driven composition.
 * Character logout/kick/create/delete **initiation and OK paths** (gamed 12/15/21/24) and the
   failure notifications (16/22/25/28) are implemented with a job registry and exact log sites.
-  Guild, matching, mileage jobs and the NP STS protocol are still not implemented (their
-  handlers are internal peer-daemon callbacks not reachable on this install's listen ports).
+  Guild, matching, mileage and NP STS handlers found in the decompilation are **not reachable on
+  the live listen ports**: probing manage cmds 5/8/11/14 and gamed 7/13 yields the original's
+  `unknown handler type` rejection. The reconstruction reproduces that rejection with the exact
+  log record and session close; their internal job bodies are therefore not implemented.
 * Some post-config framework runtime lines differ in ordering from the original's internal
   session/NP output. Daemon-list, game-world, season-schedule, service-item candidates,
   banned-word-filter and lobby-stats records are now emitted from live config/DB data; only

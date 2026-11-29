@@ -28,13 +28,20 @@ function Append-JobLogs($dir, $out) {
     $f = Get-ChildItem "$dir\log\*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
     if (-not $f) { return }
     Get-Content $f.FullName |
-        Where-Object { $_ -match 'handle logout notify|handle kick ok|handle create character ok|handle delete character ok' } |
-        ForEach-Object { ($_ -replace '^\d{4}/\d\d/\d\d-\d\d:\d\d:\d\d\.\d+,','') } |
+        Where-Object {
+            $_ -match 'handle logout notify|handle kick ok|handle create character ok|handle delete character ok' -or
+            $_ -match 'accepted manager session' -or
+            $_ -match 'unknown handler type, cmd:(5|8|11|14)\b'
+        } |
+        ForEach-Object {
+            ($_ -replace '^\d{4}/\d\d/\d\d-\d\d:\d\d:\d\d\.\d+,','') -replace '0x[0-9A-Fa-f]{8,}','0xSID'
+        } |
         Sort-Object |
         Add-Content $out
 }
 function Run-Probes($out) {
     & $python "$root\tests\probe_job_init.py"  > $out 2>&1
+    & $python "$root\tests\probe_manage_jobs.py" >> $out 2>&1
     & $python "$root\tests\probe_correct.py"  >> $out 2>&1
     & $python "$root\tests\probe_business.py" >> $out 2>&1
     & $python "$root\tests\probe_hello.py"    >> $out 2>&1
