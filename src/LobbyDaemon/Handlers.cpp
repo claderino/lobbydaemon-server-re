@@ -10,6 +10,7 @@
 #include "WireAcks.h"
 #include "WorldInfo.h"
 #include "SeasonSchedule.h"
+#include "RuntimeInit.h"
 #include "../BloodLib/Log.h"
 #include "../BloodLib/Session.h"
 #include <winsock2.h>
@@ -257,7 +258,8 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
             blood::LogWrite(3, L"LobbyLobbyGatePacketHandler.cpp", 184,
                             L"[%s], handle hello ok, session-id:0x%I64X, gate-wid:%d, packet-version:%d, internal-port:%d",
                             tag_, (long long)sid, gate, ver, port);
-            SendLobbyGateHelloAck(session);
+            TheWorldInfoList().SendLobbyGateHello(session, 2,
+                (blood::u32)LobbyInternalIp(), (blood::u16)LobbyMobilePort());
             return true;
         }
         if (cmd == 28 || cmd == 31) {  // get-wait-info / giveup-wait state machines

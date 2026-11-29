@@ -28,6 +28,7 @@ function Run-Probes($out) {
     & $python "$root\tests\probe_correct.py"  > $out 2>&1
     & $python "$root\tests\probe_business.py" >> $out 2>&1
     & $python "$root\tests\probe_hello.py"    >> $out 2>&1
+    & $python "$root\tests\probe_lobbygate_hello.py" >> $out 2>&1
     & $python "$root\tests\probe_waitqueue.py" >> $out 2>&1
     & $python "$root\tests\probe_gamed_services.py" >> $out 2>&1
 }

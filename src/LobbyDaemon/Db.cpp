@@ -89,6 +89,46 @@ bool Db::LoadSeasonSchedule(SeasonSchedule* out) {
     return ok;
 }
 
+bool Db::LoadGameWorldClusters(WorldInfoList* out) {
+    if (!connected_) return false;
+    SQLHSTMT stmt = SQL_NULL_HANDLE;
+    if (SQLAllocHandle(SQL_HANDLE_STMT, dbc_, &stmt) != SQL_SUCCESS) return false;
+    SQLRETURN r = SQLExecDirectA(stmt,
+        (SQLCHAR*)"SELECT WorldClusterID, GamePublicIPv4Address, GamePublicPort, "
+                  "GameInternalIPv4Address, GameInternalPort, MaxPlayerCount, MaxWaitingCount "
+                  "FROM dbo.GameWorldCluster ORDER BY WorldClusterID", SQL_NTS);
+    bool ok = (r == SQL_SUCCESS || r == SQL_SUCCESS_WITH_INFO);
+    if (ok) {
+        SQLLEN i1=0,i2=0,i3=0,i4=0,i5=0,i6=0,i7=0;
+        SQLSMALLINT cid = 0, pport = 0, iport = 0, maxp = 0, maxw = 0;
+        SQLCHAR pip[64] = {0}, iip[64] = {0};
+        SQLBindCol(stmt, 1, SQL_C_SSHORT, &cid, sizeof(cid), &i1);
+        SQLBindCol(stmt, 2, SQL_C_CHAR, pip, sizeof(pip), &i2);
+        SQLBindCol(stmt, 3, SQL_C_SSHORT, &pport, sizeof(pport), &i3);
+        SQLBindCol(stmt, 4, SQL_C_CHAR, iip, sizeof(iip), &i4);
+        SQLBindCol(stmt, 5, SQL_C_SSHORT, &iport, sizeof(iport), &i5);
+        SQLBindCol(stmt, 6, SQL_C_SSHORT, &maxp, sizeof(maxp), &i6);
+        SQLBindCol(stmt, 7, SQL_C_SSHORT, &maxw, sizeof(maxw), &i7);
+        while (true) {
+            r = SQLFetch(stmt);
+            if (r == SQL_NO_DATA) break;
+            if (r != SQL_SUCCESS && r != SQL_SUCCESS_WITH_INFO) { ok = false; break; }
+            ClusterInfo c = {0};
+            c.clusterId = (blood::u16)cid;
+            c.publicIp = (blood::u32)inet_addr((const char*)pip);
+            c.internalIp = (blood::u32)inet_addr((const char*)iip);
+            c.publicPort = (blood::u16)pport;
+            c.internalPort = (blood::u16)iport;
+            c.maxPlayers = (blood::u16)maxp;
+            c.maxWaiting = (blood::u16)maxw;
+            out->Clusters().push_back(c);
+        }
+        SQLCloseCursor(stmt);
+    }
+    SQLFreeHandle(SQL_HANDLE_STMT, stmt);
+    return ok;
+}
+
 void Db::Disconnect() {
     if (dbc_ != SQL_NULL_HANDLE) { SQLDisconnect(dbc_); SQLFreeHandle(SQL_HANDLE_DBC, dbc_); dbc_ = SQL_NULL_HANDLE; }
     if (env_ != SQL_NULL_HANDLE) { SQLFreeHandle(SQL_HANDLE_ENV, env_); env_ = SQL_NULL_HANDLE; }

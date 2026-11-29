@@ -1,5 +1,6 @@
 // LobbyDaemon reconstruction - ODBC layer (LobbyDB).
 #pragma once
+#include <winsock2.h>
 #include "../BloodLib/BloodLib.h"
 #include <sql.h>
 #include <sqlext.h>
@@ -20,6 +21,7 @@ public:
     bool LoadGameWorlds(WorldInfoList* out);
     // Loads dbo.SeasonContentsSchedule (type, score, ranking, activated).
     bool LoadSeasonSchedule(SeasonSchedule* out);
+    bool LoadGameWorldClusters(WorldInfoList* out);
 
 private:
     SQLHENV env_;

@@ -103,7 +103,8 @@ Covered scenarios and byte-exact replies:
 | info-gate hello cmd 1 | `0f000200070000000100791e791e01` | identical (composed from DB rows) |
 | info-gate get-world-info-list cmd 7 | `0f000800070000000100791e791e01` | identical |
 | info-gate auth-token-req cmd 4 | `16000600010000000000000002000000000000000400` | identical |
-| gamed hello cmd 1 | `5200020008…` | identical |
+| gamed hello cmd 1 | `5200020008…` | identical (composed from season rows) |
+| lobby-gate hello cmd 1 (valid gate) | 83-byte `530002004b…` | identical (composed from world/cluster/config) |
 | gamed cmd 4 | `3c74696d656f75743e` (`<timeout>`) | identical |
 | lobby-gate hello cmd 1 | `530002004b…` | identical |
 | lobby-gate get-wait-info cmd 28 (authed) | `0e001e0001000000000000000400` | identical |
@@ -129,9 +130,9 @@ byte-identical to the original in the final differential run.
 
 ## 9. Known limitations
 
-* The large lobby-gate hello payload is still a captured byte-exact constant for the shipped
-  world/mileage data; a different DB/world set would need a new capture. The gamed hello is
-  fully DB-composed.
+* The lobby-gate hello is composed from live world/cluster/config data but omits the optional
+  mileage schedule sections (mileage is disabled in the shipped config). With mileage enabled
+  those trailing fields would need additional DB-driven composition.
 * Character create/delete/restore/kick **failure notifications** (gamed 16/22/25/28) and the
   wait-queue/giveup state machines (lobby-gate 28/31) are implemented; the full job state
   machines that *initiate* those operations, plus guild, matching and mileage jobs, and the

@@ -9,10 +9,13 @@
 #include <string>
 #include <vector>
 #include <set>
+#include <winsock2.h>
 
 namespace lobby {
 
 namespace {
+int g_internalIp = 0x0100007f;  // 127.0.0.1, network byte order
+int g_mobilePort = 20102;
 struct DaemonEntry { int wid; std::wstring ip; int port; };
 
 // Parse <lobby-gate wid='..' .../> or <gamed wid='..' .../> records from an XML file.
@@ -68,6 +71,8 @@ void EmitRuntimeInit(const AppConfig* cfg) {
     // --- daemon-list: gamed entries (kind 1) ---
     std::wstring gameFile = configPath + L"gamed-list.config.xml";
     std::vector<DaemonEntry> games = ParseEntries(gameFile.c_str(), "gamed");
+    if (!games.empty()) g_mobilePort = games[0].port + 2;
+    g_internalIp = inet_addr("127.0.0.1");
     blood::LogWrite(3, L"BLDaemonInfo.cpp", 194,
                     L"[daemon-list], load xml ok, count:%d, xml:%s", (int)games.size(), gameFile.c_str());
     for (size_t i = 0; i < games.size(); ++i)
@@ -110,5 +115,8 @@ void EmitRuntimeInit(const AppConfig* cfg) {
                     cfg->GetInt(L"reserved-game-world-wid-range-min", 1),
                     cfg->GetInt(L"reserved-game-world-wid-range-max", 9999));
 }
+
+int LobbyInternalIp() { return g_internalIp; }
+int LobbyMobilePort() { return g_mobilePort; }
 
 } // namespace lobby

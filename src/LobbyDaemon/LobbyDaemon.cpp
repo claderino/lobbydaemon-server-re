@@ -120,6 +120,7 @@ bool LobbyDaemon::initialize() {
         return false;
     }
     if (!db_->LoadGameWorlds(&TheWorldInfoList()) ||
+        !db_->LoadGameWorldClusters(&TheWorldInfoList()) ||
         !db_->LoadSeasonSchedule(&TheSeasonSchedule())) {
         blood::LogWrite(0, L"LobbyDaemon.cpp", 965,
                         L"[%s], failed to load game world list", GetLogTag());

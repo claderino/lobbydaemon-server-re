@@ -42,7 +42,10 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    default score, calculation-ranking flag), and the eight `load season-contents-schedule ok`
    startup records are emitted from the same rows instead of captured text. The 15-byte
    info-gate world-info reply is likewise composed from `dbo.umsp_RetrieveGameWorldList()`.
-   Only the large lobby-gate hello payload remains a captured constant.
+   The 83-byte lobby-gate hello is now composed with its recovered format
+   `hiChhsQQiihhiQQQQQQQ;QQqCqqiQiic;` from the world row (name, usable, enterable,
+   ranking flags), the `GameWorldCluster` row (public IP/port) and the gamed-list config
+   (internal IP, mobile port). No hello reply is a captured constant any more.
 7. **Service state machines** — per-session gate/game state tracks hello authentication.
    The lobby-gate wait-queue handlers (cmd 28 get-wait-info / 31 giveup-wait) look up a
    cli-session and, when none exists, reply `cmd+2` with reason 4; the "lost connection"

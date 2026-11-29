@@ -46,6 +46,19 @@ for k in range(1, 25):
     out.append('    case %d: WireSendFmt(s, fmt, %s); return;' % (k, args))
 out.append('    }')
 out.append('}')
+# Lobby-gate hello: format "hiC" + "hhsQQiihhiQQQQQQQ"*count + "qi".
+# f[] has 15 ints per world: cluster,wid,usable,enterable,pubIp,intIp,pubPort,mobilePort,zero,7 flags.
+out.append('inline void WireSendFmtLobbyGate(blood::Session* s, int count, const wchar_t** names, const int* f) {')
+for k in range(1, 3):
+    fmt = 'hiC' + 'hhsQQiihhiQQQQQQQ' * k + 'qi'
+    args = ['2', '75', str(k)]
+    for i in range(k):
+        base = i * 16
+        args += ['f[%d]' % (base + 0), 'f[%d]' % (base + 1), 'names[%d]' % i]
+        args += ['f[%d]' % (base + j) for j in range(2, 16)]
+    args += ['(long long)0', '0']
+    out.append('    if (count == %d) { WireSendFmt(s, "%s", %s); return; }' % (k, fmt, ', '.join(args)))
+out.append('}')
 out.append('}')
 
 path = r'C:\serverside_re\lobby\src\LobbyDaemon\WireAcks.h'
