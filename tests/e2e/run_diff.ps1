@@ -1,5 +1,5 @@
 # Differential e2e: run original and reconstruction sequentially on the SAME private ports,
-# drive hello + business commands, and compare raw replies byte-for-byte.
+# drive hello + business commands, and compare raw replies and NP STS frames byte-for-byte.
 $ErrorActionPreference = 'SilentlyContinue'
 $root = 'C:\serverside_re\lobby'
 $orig = "$root\tests\orig_run"
@@ -14,12 +14,16 @@ function Stop-TestDaemons {
         ForEach-Object { Stop-Process -Id $_.Id -Force }
     Start-Sleep -Seconds 1
 }
-function Start-Helpers {
+function Stop-Helpers {
     Get-CimInstance Win32_Process -Filter "name = 'python.exe'" |
         Where-Object { $_.CommandLine -match 'np_proxy|fake_peer' } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Start-Sleep -Seconds 1
-    Start-Process -FilePath $python -ArgumentList 'C:\serverside_re\accountinventory\tests\e2e\np_proxy.py',"$orig\np_capture.log" -WindowStyle Hidden | Out-Null
+}
+function Start-Helpers($npLog) {
+    Stop-Helpers
+    Remove-Item $npLog -Force -ErrorAction SilentlyContinue
+    Start-Process -FilePath $python -ArgumentList 'C:\serverside_re\accountinventory\tests\e2e\np_proxy.py',$npLog -WindowStyle Hidden | Out-Null
     Start-Process -FilePath $python -ArgumentList "$root\tests\fake_peer_ack.py",'22701',"$orig\ai_capture.log" -WindowStyle Hidden | Out-Null
     Start-Process -FilePath $python -ArgumentList "$root\tests\fake_peer_ack.py",'22900',"$orig\po_capture.log" -WindowStyle Hidden | Out-Null
     Start-Sleep -Seconds 2
@@ -51,19 +55,19 @@ function Run-Probes($out) {
 }
 
 Stop-TestDaemons
-Start-Helpers
 
 # --- original ---
+Start-Helpers "$orig\np_capture.log"
 Remove-Item "$orig\log\*" -Force -Recurse -ErrorAction SilentlyContinue
 $p = Start-Process -FilePath $launcher -ArgumentList "`"$orig\bin\LobbyDaemon.exe`"","--text","--conf=`"$orig`"" -WorkingDirectory $orig -WindowStyle Hidden -RedirectStandardOutput "$orig\stdout.txt" -RedirectStandardError "$orig\stderr.txt" -PassThru
 Start-Sleep -Seconds 8
 Run-Probes "$root\analysis\e2e_original.txt"
 Append-JobLogs $orig "$root\analysis\e2e_original.txt"
-Get-Process -Id $p.Id -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-Process -Name LobbyDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$orig*" } | ForEach-Object { Stop-Process -Id $_.Id -Force }
 Start-Sleep -Seconds 2
 
 # --- reconstruction ---
+Start-Helpers "$ours\np_capture.log"
 Remove-Item "$ours\log\*" -Force -Recurse -ErrorAction SilentlyContinue
 $p = Start-Process -FilePath "$ours\bin\console_launch.exe" -ArgumentList "`"$ours\bin\LobbyDaemon.exe`"","--text","--conf=`"$ours`"" -WorkingDirectory $ours -WindowStyle Hidden -RedirectStandardOutput "$ours\stdout.txt" -RedirectStandardError "$ours\stderr.txt" -PassThru
 Start-Sleep -Seconds 6
@@ -71,7 +75,13 @@ Run-Probes "$root\analysis\e2e_ours.txt"
 Append-JobLogs $ours "$root\analysis\e2e_ours.txt"
 Get-Process -Name LobbyDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$ours*" } | ForEach-Object { Stop-Process -Id $_.Id -Force }
 
-# --- compare ---
+# --- NP STS handshake comparison ---
+& $python "$root\tests\e2e\compare_np.py" "$orig\np_capture.log" "$ours\np_capture.log" > "$root\analysis\e2e_np.txt" 2>&1
+$npResult = Get-Content "$root\analysis\e2e_np.txt" -Tail 1
+Write-Output "NP STS: $npResult"
+if ($npResult -ne 'MATCH') { Get-Content "$root\analysis\e2e_np.txt"; exit 2 }
+
+# --- wire reply comparison ---
 $d = Compare-Object (Get-Content "$root\analysis\e2e_original.txt") (Get-Content "$root\analysis\e2e_ours.txt")
 if ($d) {
     Write-Output 'DIFFERENCES:'

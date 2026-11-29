@@ -1,5 +1,6 @@
 // LobbyDaemon reconstruction - outgoing peer connectors.
 #include "Peers.h"
+#include "NpSts.h"
 #include "../BloodLib/Log.h"
 #include <string>
 
@@ -56,6 +57,7 @@ void PeerConnector::Run() {
         for (int i = 0; i < 3 && !stop_; ++i) {
             PeerSpec& s = specs[i];
             if (s.enabledKey && !config_->GetBool(s.enabledKey, true)) continue;
+            if (pass == 1 && wcscmp(s.tag, L"np") == 0) continue;  // one NP STS session
             std::string addr = config_->GetA(s.addrKey, "127.0.0.1");
             int port = config_->GetInt(s.portKey, s.defaultPort);
             if (port <= 0) continue;
@@ -73,6 +75,7 @@ void PeerConnector::Run() {
             mode = 0;
             ioctlsocket(sock, FIONBIO, &mode);
             sockets_.push_back(sock);
+            if (wcscmp(s.tag, L"np") == 0) NpStsHandshake(sock, config_);
             blood::LogWrite(1, L"Session.cpp", 431,
                             L"[%s], connect to, port id: %d, id:%I64d, ip:%s, port:%d",
                             L"session", i + 2, (long long)(0x200000000ULL + i),

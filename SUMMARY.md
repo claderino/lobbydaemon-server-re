@@ -57,7 +57,12 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    a job registry (unknown tid → the original's `execute task/job fail` path) and emit the exact
    `LobbyGamePacketHandler.cpp` log records (520/578/638/694). `tests/e2e/run_diff.ps1` now
    compares those normalized log lines as well as wire replies.
-8. **Service state machines** — per-session gate/game state tracks hello authentication.
+8. **NP STS handshake** — `NpSts.cpp` sends the original's two captured STS HTTP frames on the
+   outgoing NP connection (`POST /Sts/Connect` with ConnType/Address/Program/Build/Process, and
+   `POST /Gate/RegisterService` with `Srv2GameAuction`). `tests/e2e/compare_np.py` compares the
+   frames sent by both daemons through the private NP proxy, normalizing epoch/PID/length:
+   `NP STS: MATCH`.
+9. **Service state machines** — per-session gate/game state tracks hello authentication.
    The lobby-gate wait-queue handlers (cmd 28 get-wait-info / 31 giveup-wait) look up a
    cli-session and, when none exists, reply `cmd+2` with reason 4; the "lost connection"
    notify (cmd 19) logs and produces no reply. The gamed job-failure handlers (16 kick,
