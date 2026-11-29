@@ -4,6 +4,7 @@
 #include <sql.h>
 #include <sqlext.h>
 #include <string>
+#include "WorldInfo.h"
 
 namespace lobby {
 
@@ -14,8 +15,8 @@ public:
     bool Connect(const std::string& connectionString);
     void Disconnect();
     bool IsConnected() const { return connected_; }
-    // Calls dbo.umsp_RetrieveGameWorldList() (no parameters); success => schema/DB usable.
-    bool LoadGameWorlds();
+    // Calls dbo.umsp_RetrieveGameWorldList() and loads real cluster/world/usable rows.
+    bool LoadGameWorlds(WorldInfoList* out);
 
 private:
     SQLHENV env_;

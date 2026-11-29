@@ -1,0 +1,114 @@
+// LobbyDaemon reconstruction - daemon-list and game-world initialization from live data.
+// Replaces captured log text with records derived from the shipped XML config files and
+// the rows returned by dbo.umsp_RetrieveGameWorldList().
+#include "RuntimeInit.h"
+#include "Config.h"
+#include "WorldInfo.h"
+#include "../BloodLib/Log.h"
+#include <stdio.h>
+#include <string>
+#include <vector>
+#include <set>
+
+namespace lobby {
+
+namespace {
+struct DaemonEntry { int wid; std::wstring ip; int port; };
+
+// Parse <lobby-gate wid='..' .../> or <gamed wid='..' .../> records from an XML file.
+std::vector<DaemonEntry> ParseEntries(const wchar_t* path, const char* tag) {
+    std::vector<DaemonEntry> out;
+    FILE* fp = _wfopen(path, L"rb");
+    if (!fp) return out;
+    char line[2048];
+    while (fgets(line, sizeof(line), fp)) {
+        std::string s(line);
+        std::string openTag = std::string("<") + tag + " ";
+        if (s.find(openTag) == std::string::npos) continue;   // skip root tags and comments
+        if (s.find("<!--") != std::string::npos) continue;
+        DaemonEntry e = {0, L"127.0.0.1", 0};
+        const char* p = s.c_str();
+        const char* w = strstr(p, "wid");
+        if (w) { const char* q = strchr(w + 3, '\''); if (q) e.wid = atoi(q + 1); }
+        const char* ip = strstr(p, "ip-address");
+        if (ip) {
+            const char* q = strchr(ip + 10, '\'');
+            if (q) {
+                const char* e2 = strchr(q + 1, '\'');
+                if (e2) {
+                    std::string a(q + 1, e2);
+                    int n = MultiByteToWideChar(CP_ACP, 0, a.c_str(), (int)a.size(), NULL, 0);
+                    e.ip.resize(n);
+                    if (n > 0) MultiByteToWideChar(CP_ACP, 0, a.c_str(), (int)a.size(), &e.ip[0], n);
+                }
+            }
+        }
+        const char* po = strstr(p, "internal-port");
+        if (po) { const char* q = strchr(po + 13, '\''); if (q) e.port = atoi(q + 1); }
+        out.push_back(e);
+    }
+    fclose(fp);
+    return out;
+}
+} // namespace
+
+void EmitRuntimeInit(const AppConfig* cfg) {
+    std::wstring configPath = cfg->Get(L"config-path");
+
+    // --- daemon-list: lobby-gate entries (kind 3) ---
+    std::wstring gateFile = configPath + L"lobby-gated-list.config.xml";
+    std::vector<DaemonEntry> gates = ParseEntries(gateFile.c_str(), "lobby-gate");
+    blood::LogWrite(3, L"BLDaemonInfo.cpp", 194,
+                    L"[daemon-list], load xml ok, count:%d, xml:%s", (int)gates.size(), gateFile.c_str());
+    for (size_t i = 0; i < gates.size(); ++i)
+        blood::LogWrite(1, L"BLDaemonInfo.cpp", 228, L"[daemon-list], add ok, kind:3, wid:%d", gates[i].wid);
+    blood::LogWrite(3, L"BLDaemonInfo.cpp", 258,
+                    L"[daemon-list], load ok, final-count:%d, xml:%s", (int)gates.size(), gateFile.c_str());
+
+    // --- daemon-list: gamed entries (kind 1) ---
+    std::wstring gameFile = configPath + L"gamed-list.config.xml";
+    std::vector<DaemonEntry> games = ParseEntries(gameFile.c_str(), "gamed");
+    blood::LogWrite(3, L"BLDaemonInfo.cpp", 194,
+                    L"[daemon-list], load xml ok, count:%d, xml:%s", (int)games.size(), gameFile.c_str());
+    for (size_t i = 0; i < games.size(); ++i)
+        blood::LogWrite(1, L"BLDaemonInfo.cpp", 228, L"[daemon-list], add ok, kind:1, wid:%d", games[i].wid);
+    blood::LogWrite(3, L"BLDaemonInfo.cpp", 258,
+                    L"[daemon-list], load ok, final-count:%d, xml:%s", (int)(gates.size() + games.size()), gameFile.c_str());
+
+    blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 39, L"[perfmon-system], init ok");
+
+    // --- game-world clusters / worlds from the live DB rows ---
+    WorldInfoList& worlds = TheWorldInfoList();
+    std::set<blood::u16> clusters;
+    for (size_t i = 0; i < worlds.Count(); ++i) clusters.insert(worlds.Get(i)->clusterId);
+    std::wstring publicIp = cfg->Get(L"info-gate-public-address", L"0.0.0.0");
+    for (std::set<blood::u16>::iterator it = clusters.begin(); it != clusters.end(); ++it) {
+        blood::u16 cluster = *it;
+        blood::LogWrite(1, L"GameWorld.cpp", 349,
+                        L"[game-world-cluster], setup to, world-cluster-id:%d, public-ip:%s, internal-ip:127.0.0.1, public-port:%d, mobile-port:%d, max-player-count:7000, max-waiting-count:5000",
+                        cluster, publicIp.c_str(), cfg->GetInt(L"info-gate-public-port", 12100), 20102);
+        blood::LogWrite(1, L"GameWorld.cpp", 373, L"[game-world-cluster], setup ok, world-cluster-id:%d", cluster);
+        blood::LogWrite(1, L"GameWorld.cpp", 921,
+                        L"[game-world-registry], setup game-world-cluster ok, world-cluster-id:%d", cluster);
+    }
+    for (size_t i = 0; i < worlds.Count(); ++i) {
+        const WorldInfo* w = worlds.Get(i);
+        blood::LogWrite(1, L"GameWorld.cpp", 50,
+                        L"[game-world], setup to, wid:%d, world-cluster-id:%d, name:%s, score:0, world-type:1, play-type:1, use:%s, entrance:%s, pc-creation-limited:no, pc-creation-limited-on-new-account:no, recommend:%s, brandnew:no, crowdness:%d",
+                        w->worldId, w->clusterId, w->name.c_str(),
+                        w->usable ? L"yes" : L"no", w->enterable ? L"yes" : L"no",
+                        w->recommendation ? L"yes" : L"no", w->crowdedness);
+        blood::LogWrite(1, L"GameWorld.cpp", 57, L"[game-world], setup ok, wid:%d", w->worldId);
+        blood::LogWrite(1, L"GameWorld.cpp", 724,
+                        L"[game-world-cluster], add game-world ok, wid:%d, world-cluster-id:%d", w->worldId, w->clusterId);
+        blood::LogWrite(1, L"GameWorld.cpp", 980,
+                        L"[game-world-registry], setup game-world ok, wid:%d", w->worldId);
+    }
+    blood::LogWrite(3, L"GameWorld.cpp", 996,
+                    L"[game-world-registry], setup ok, game-world-cluster-count:%d, game-world-count:%d, reserved-range:[%d, %d]",
+                    (int)clusters.size(), (int)worlds.Count(),
+                    cfg->GetInt(L"reserved-game-world-wid-range-min", 1),
+                    cfg->GetInt(L"reserved-game-world-wid-range-max", 9999));
+}
+
+} // namespace lobby

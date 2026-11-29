@@ -2,5 +2,5 @@
 #pragma once
 struct AppConfig;
 namespace lobby {
-void EmitCapturedInit(const AppConfig* cfg);
+void EmitCapturedInit(const AppConfig* cfg, int phase);
 }

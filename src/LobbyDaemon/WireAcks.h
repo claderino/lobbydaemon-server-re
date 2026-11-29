@@ -10,5 +10,34 @@ inline void SendManageHelloAck(blood::Session* s) { WireSendFmt(s, "cc", 2, 0); 
 inline void SendInfoGateHelloAck(blood::Session* s) { WireSendFmt(s, "ccccccccccccc", 2, 0, 7, 0, 0, 0, 1, 0, 121, 30, 121, 30, 1); }
 inline void SendLobbyGateHelloAck(blood::Session* s) { WireSendFmt(s, "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", 2, 0, 75, 0, 0, 0, 1, 0, 121, 30, 121, 30, 15, 0, 75, 0, 111, 0, 108, 0, 100, 0, 114, 0, 97, 0, 107, 0, 39, 0, 115, 0, 32, 0, 87, 0, 114, 0, 97, 0, 116, 0, 104, 0, 1, 1, 172, 17, 86, 194, 127, 0, 0, 1, 116, 39, 134, 78, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 inline void SendGameHelloAck(blood::Session* s) { WireSendFmt(s, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", 2, 0, 8, 0, 1, 1, 0, 208, 251, 1, 0, 1, 3, 1, 0, 208, 251, 1, 0, 1, 4, 1, 0, 208, 251, 1, 0, 1, 5, 1, 0, 0, 0, 0, 0, 1, 6, 1, 0, 0, 0, 0, 0, 1, 7, 1, 0, 208, 251, 1, 0, 1, 8, 1, 0, 208, 251, 1, 0, 1, 9, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+inline void WireSendFmtLL(blood::Session* s, const char* fmt, int a, long long b, long long c, int d) { WireSendFmt(s, fmt, a, b, c, d); }
 inline void SendFailAck(blood::Session* s, int reason) { WireSendFmt(s, "hh", 3, reason); }
+inline void WireSendFmtN(blood::Session* s, const char* fmt, const int* a, int n) {
+    switch (n) {
+    case 1: WireSendFmt(s, fmt, a[0]); return;
+    case 2: WireSendFmt(s, fmt, a[0], a[1]); return;
+    case 3: WireSendFmt(s, fmt, a[0], a[1], a[2]); return;
+    case 4: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3]); return;
+    case 5: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4]); return;
+    case 6: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5]); return;
+    case 7: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return;
+    case 8: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); return;
+    case 9: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]); return;
+    case 10: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]); return;
+    case 11: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10]); return;
+    case 12: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11]); return;
+    case 13: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12]); return;
+    case 14: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]); return;
+    case 15: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14]); return;
+    case 16: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]); return;
+    case 17: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16]); return;
+    case 18: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17]); return;
+    case 19: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18]); return;
+    case 20: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19]); return;
+    case 21: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19], a[20]); return;
+    case 22: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19], a[20], a[21]); return;
+    case 23: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19], a[20], a[21], a[22]); return;
+    case 24: WireSendFmt(s, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19], a[20], a[21], a[22], a[23]); return;
+    }
+}
 }

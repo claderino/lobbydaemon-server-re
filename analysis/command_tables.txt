@@ -1,0 +1,47 @@
+=== manage table @ rva 0x1b9fe0 ===
+  cmd=1   rva=0x51840  flag=0  FUN_51840
+  cmd=4   rva=0x51a20  flag=1  FUN_51a20
+=== lobby-gate table @ rva 0x1ba0f0 ===
+  cmd=1   rva=0xafca0  flag=0  FUN_afca0
+  cmd=19  rva=0xb1a10  flag=1  FUN_b1a10
+  cmd=28  rva=0xb2410  flag=1  FUN_b2410
+  cmd=31  rva=0xb2660  flag=1  FUN_b2660
+=== gamed table @ rva 0x1ba880 ===
+  cmd=1   rva=0x7c500  flag=0  FUN_7c500
+  cmd=4   rva=0x7cf30  flag=0  FUN_7cf30
+  cmd=16  rva=0x7e6f0  flag=1  FUN_7e6f0
+  cmd=22  rva=0x7ec60  flag=1  FUN_7ec60
+  cmd=25  rva=0x7f120  flag=1  FUN_7f120
+  cmd=28  rva=0x7f4e0  flag=1  FUN_7f4e0
+=== info-gate table @ rva 0x1ba7e0 ===
+  cmd=1   rva=0x50160  flag=0  FUN_50160
+  cmd=4   rva=0x50460  flag=1  FUN_50460
+  cmd=7   rva=0x509a0  flag=1  FUN_509a0
+  cmd=22  rva=0x7e1f0  flag=1  FUN_7e1f0
+  cmd=25  rva=0x7e590  flag=1  FUN_7e590
+  cmd=31  rva=0x7e950  flag=1  FUN_7e950
+  cmd=34  rva=0x7eec0  flag=1  FUN_7eec0
+=== account-inventory table @ rva 0x1bae40 ===
+  cmd=1   rva=0x73a0   flag=1  FUN_73a0
+  cmd=4   rva=0x7480   flag=1  FUN_7480
+  cmd=7   rva=0x78d0   flag=257  FUN_78d0
+  cmd=10  rva=0x8320   flag=257  FUN_8320
+  cmd=13  rva=0x8830   flag=257  FUN_8830
+  cmd=16  rva=0x8d30   flag=1  FUN_8d30
+  cmd=19  rva=0x9250   flag=1  FUN_9250
+  cmd=22  rva=0x9590   flag=1  FUN_9590
+  cmd=25  rva=0x98d0   flag=1  FUN_98d0
+  cmd=28  rva=0x9950   flag=1  FUN_9950
+  cmd=34  rva=0xf1a90  flag=140698183015032  FUN_f1a90
+  cmd=40  rva=0x133e68 flag=1  FUN_133e68
+  cmd=43  rva=-0x6ff6d9290000 flag=1177014880  FUN_-6ff6d9290000
+=== post-office table @ rva 0x1bb088 ===
+  cmd=1   rva=0x5d9d0  flag=140698182408736  FUN_5d9d0
+  cmd=4   rva=-0x7ff6d928ffff flag=240  FUN_-7ff6d928ffff
+  cmd=7   rva=-0x7ff693012da0 flag=4096  FUN_-7ff693012da0
+  cmd=10  rva=-0x7ff6d728f830 flag=0  FUN_-7ff6d728f830
+  cmd=16  rva=0x102038 flag=51646192  FUN_102038
+  cmd=19  rva=0xffff800926d6ffff flag=4294967295  FUN_ffff800926d6ffff
+  cmd=25  rva=-0x7ff6d728f830 flag=140698183286376  FUN_-7ff6d728f830
+  cmd=28  rva=0x105b28 flag=17592186044416  FUN_105b28
+  cmd=34  rva=0xffff800926d6ffff flag=4294967295  FUN_ffff800926d6ffff

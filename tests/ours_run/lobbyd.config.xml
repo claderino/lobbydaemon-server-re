@@ -68,7 +68,7 @@
 	<!-- [REQ] post-office ip address -->
 	<option name='post-office-address' value='127.0.0.1'/>
 	<!-- [REQ] post-office port -->
-	<option name='post-office-port' value='22500'/>
+	<option name='post-office-port' value='22900'/>
 	<!-- ==== locale configuration ==== -->
 	<!-- [REQ] support languages. sperated by ';'. supports:[default(alphabet&korean)|korean|english|japanese|chineses|chineset|russian|french|german|thai|vietnamese] -->
 	<option name='support-languages' value='thai'/>
@@ -194,11 +194,11 @@
 	<option name='enable-multilingual-for-user-name' value='yes'/>
 	<!-- ==== account inventory configuration ==== -->
 	<!-- [REQ] whether use account inventory or not -->
-	<option name='use-account-inventory' value='no'/>
+	<option name='use-account-inventory' value='yes'/>
 	<!-- [REQ] account inventory ip address -->
 	<option name='account-inventory-adress' value='127.0.0.1'/>
 	<!-- [REQ] account inventory port -->
-	<option name='account-inventory-port' value='22700'/>
+	<option name='account-inventory-port' value='22701'/>
 	<!-- [REQ] 0 means default account inventory session count -->
 	<option name='account-inventory-max-session-count' value='0'/>
 	<!-- ==== info-gate configuration ==== -->

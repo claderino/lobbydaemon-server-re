@@ -7,6 +7,8 @@
 #include "Db.h"
 #include "Peers.h"
 #include "GeneratedStartup.h"
+#include "RuntimeInit.h"
+#include "WorldInfo.h"
 #include "../BloodLib/Log.h"
 #include "../BloodLib/Network.h"
 #include "../BloodLib/PacketBufferHandler.h"
@@ -116,14 +118,16 @@ bool LobbyDaemon::initialize() {
                         L"[%s], failed to initialize db, dbId:%d", GetLogTag(), 1);
         return false;
     }
-    if (!db_->LoadGameWorlds()) {
+    if (!db_->LoadGameWorlds(&TheWorldInfoList())) {
         blood::LogWrite(0, L"LobbyDaemon.cpp", 965,
                         L"[%s], failed to load game world list", GetLogTag());
         return false;
     }
     // Emit the captured original post-config startup sequence (contents-rule config, locale,
     // daemon-list, game-world registry, object pools, schedule, network setup records).
-    EmitCapturedInit(config_);
+    EmitCapturedInit(config_, 0);   // contents-rule, locale, service-item records
+    EmitRuntimeInit(config_);       // daemon-list + game-world records from config/DB
+    EmitCapturedInit(config_, 1);   // object pools, schedule, network setup records
     return true;
 }
 

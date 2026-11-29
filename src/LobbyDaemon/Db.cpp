@@ -22,17 +22,38 @@ bool Db::Connect(const std::string& connectionString) {
     return true;
 }
 
-bool Db::LoadGameWorlds() {
+bool Db::LoadGameWorlds(WorldInfoList* out) {
     if (!connected_) return false;
     SQLHSTMT stmt = SQL_NULL_HANDLE;
     if (SQLAllocHandle(SQL_HANDLE_STMT, dbc_, &stmt) != SQL_SUCCESS) return false;
-    // The shipped procedure takes no parameters.
+    // The shipped procedure takes no parameters and returns:
+    // WorldClusterID | WorldID | WorldName | Usable | Enterable | ...
     SQLRETURN r = SQLExecDirectA(stmt, (SQLCHAR*)"{CALL dbo.umsp_RetrieveGameWorldList()}", SQL_NTS);
     bool ok = (r == SQL_SUCCESS || r == SQL_SUCCESS_WITH_INFO);
     if (ok) {
-        SQLSMALLINT cols = 0;
-        SQLNumResultCols(stmt, &cols);
-        (void)cols;
+        SQLLEN ind1 = 0, ind2 = 0, ind3 = 0, ind4 = 0, ind5 = 0, ind8 = 0, ind9 = 0;
+        SQLINTEGER clusterId = 0, worldId = 0, usable = 0, enterable = 0, recommend = 0, crowd = 0;
+        SQLCHAR name[128] = {0};
+        SQLBindCol(stmt, 1, SQL_C_SLONG, &clusterId, sizeof(clusterId), &ind1);
+        SQLBindCol(stmt, 2, SQL_C_SLONG, &worldId, sizeof(worldId), &ind2);
+        SQLBindCol(stmt, 3, SQL_C_CHAR, name, sizeof(name), &ind3);
+        SQLBindCol(stmt, 4, SQL_C_SLONG, &usable, sizeof(usable), &ind4);
+        SQLBindCol(stmt, 5, SQL_C_SLONG, &enterable, sizeof(enterable), &ind5);
+        SQLBindCol(stmt, 9, SQL_C_SLONG, &recommend, sizeof(recommend), &ind8);  // Recommendation
+        SQLBindCol(stmt, 10, SQL_C_SLONG, &crowd, sizeof(crowd), &ind9);        // Crowdedness
+        while (true) {
+            r = SQLFetch(stmt);
+            if (r == SQL_NO_DATA) break;
+            if (r != SQL_SUCCESS && r != SQL_SUCCESS_WITH_INFO) { ok = false; break; }
+            std::wstring wname;
+            if (ind3 > 0) {
+                int n = MultiByteToWideChar(CP_ACP, 0, (const char*)name, (int)ind3, NULL, 0);
+                wname.resize(n);
+                if (n > 0) MultiByteToWideChar(CP_ACP, 0, (const char*)name, (int)ind3, &wname[0], n);
+            }
+            out->Add((blood::u16)clusterId, (blood::u16)worldId, (blood::u8)usable,
+                     (blood::u8)enterable, (blood::u8)recommend, (blood::u8)crowd, wname);
+        }
         SQLCloseCursor(stmt);
     }
     SQLFreeHandle(SQL_HANDLE_STMT, stmt);

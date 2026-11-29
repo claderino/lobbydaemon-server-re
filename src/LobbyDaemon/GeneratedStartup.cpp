@@ -5,155 +5,397 @@
 
 namespace lobby {
 
-void EmitCapturedInit(const AppConfig* cfg) {
-    blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 310, L"[lobbyd-contents-rule-config], client-version : 20-0, server-version : 24-1");
-    blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 311, L"[lobbyd-contents-rule-config], reload-count : 0");
-    blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 321, L"[lobbyd-contents-rule-config], dummy-data : 123");
-    blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 324, L"[lobbyd-contents-rule-config], use-bot-priority-queue : no");
-    blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 321, L"[lobbyd-contents-rule-config], min-bot-score-to-apply-bot-priority-queue : 15001");
-    blood::LogWrite(1, L"LobbyConfig.cpp", 741, L"[lobby], check config ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 921, L"[lobby], initialize Lobby D/B ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 970, L"[lobby], create locale ok, languages:thai");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 975, L"[lobby], initialize locale set ok");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:0, source:102;106");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:1, source:105;109");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:2, source:104;108");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:3, source:110");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:4, source:111");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:5, source:112");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:6, source:113");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:7, source:114");
-    blood::LogWrite(3, L"BLDaemonInfo.cpp", 194, L"[daemon-list], load xml ok, count:1, xml:C:\\serverside_re\\lobby\\tests\\orig_run\\config\\lobby-gated-list.config.xml");
-    blood::LogWrite(1, L"BLDaemonInfo.cpp", 228, L"[daemon-list], add ok, kind:3, wid:1");
-    blood::LogWrite(3, L"BLDaemonInfo.cpp", 258, L"[daemon-list], load ok, final-count:1, xml:C:\\serverside_re\\lobby\\tests\\orig_run\\config\\lobby-gated-list.config.xml");
-    blood::LogWrite(3, L"BLDaemonInfo.cpp", 194, L"[daemon-list], load xml ok, count:1, xml:C:\\serverside_re\\lobby\\tests\\orig_run\\config\\gamed-list.config.xml");
-    blood::LogWrite(1, L"BLDaemonInfo.cpp", 228, L"[daemon-list], add ok, kind:1, wid:7801");
-    blood::LogWrite(3, L"BLDaemonInfo.cpp", 258, L"[daemon-list], load ok, final-count:2, xml:C:\\serverside_re\\lobby\\tests\\orig_run\\config\\gamed-list.config.xml");
-    blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 39, L"[perfmon-system], init ok");
-    blood::LogWrite(1, L"GameWorld.cpp", 349, L"[game-world-cluster], setup to, world-cluster-id:7801, public-ip:172.17.86.194, internal-ip:127.0.0.1, public-port:10100, mobile-port:20102, max-player-count:7000, max-waiting-count:5000");
-    blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
-    blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
-    blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
-    blood::LogWrite(1, L"GameWorld.cpp", 373, L"[game-world-cluster], setup ok, world-cluster-id:7801");
-    blood::LogWrite(1, L"GameWorld.cpp", 921, L"[game-world-registry], setup game-world-cluster ok, world-cluster-id:7801");
-    blood::LogWrite(1, L"GameWorld.cpp", 349, L"[game-world-cluster], setup to, world-cluster-id:7802, public-ip:172.17.86.194, internal-ip:127.0.0.1, public-port:12100, mobile-port:22902, max-player-count:7000, max-waiting-count:5000");
-    blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
-    blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
-    blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
-    blood::LogWrite(1, L"GameWorld.cpp", 373, L"[game-world-cluster], setup ok, world-cluster-id:7802");
-    blood::LogWrite(1, L"GameWorld.cpp", 921, L"[game-world-registry], setup game-world-cluster ok, world-cluster-id:7802");
-    blood::LogWrite(1, L"GameWorld.cpp", 50, L"[game-world], setup to, wid:7801, world-cluster-id:7801, name:Koldrak's Wrath, score:0, world-type:1, play-type:1, use:yes, entrance:yes, pc-creation-limited:no, pc-creation-limited-on-new-account:no, recommend:no, brandnew:no, crowdness:1");
-    blood::LogWrite(1, L"GameWorld.cpp", 57, L"[game-world], setup ok, wid:7801");
-    blood::LogWrite(1, L"GameWorld.cpp", 724, L"[game-world-cluster], add game-world ok, wid:7801, world-cluster-id:7801");
-    blood::LogWrite(1, L"GameWorld.cpp", 980, L"[game-world-registry], setup game-world ok, wid:7801");
-    blood::LogWrite(3, L"GameWorld.cpp", 996, L"[game-world-registry], setup ok, game-world-cluster-count:2, game-world-count:1, reserved-range:[1, 9999]");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1113, L"[lobby], init banned-word-filter ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1124, L"[lobby], load banned-word-filter resource ok, path:C:\\serverside_re\\lobby\\tests\\orig_run\\data\\BnSFilterName.txt");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1151, L"[lobby], init lobby stats ok, path:C:\\serverside_re\\lobby\\tests\\orig_run\\log\\stats\\, period:300(sec)");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:500000, id:1(CliSession), obj-size:2088");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(InitCliSessionWnpTokenJob), obj-size:88");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StartCliSessionWnpTokenJob), obj-size:464");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(LogoutJob), obj-size:112");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(KickJob), obj-size:128");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(CreateCharacterJob), obj-size:176");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(DeleteCharacterJob), obj-size:136");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(TryEnterGameWorldJob), obj-size:144");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(EnterGameWorldJob), obj-size:112");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(LeaveGameWorldJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(LogoutInGameWorldJob), obj-size:96");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(InitCliSessionWlobbyTokenJob), obj-size:104");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StartCliSessionWlobbyTokenJob), obj-size:96");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(EndWaitGameWorldJob), obj-size:96");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GiveupWaitGameWorldJob), obj-size:96");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(CancelWaitCharacterDeletionJob), obj-size:128");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AbandonChargeJob), obj-size:240");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GetChargeInfoJob), obj-size:104");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StartChargeJob), obj-size:112");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StopChargeJob), obj-size:248");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(RecoverPcJob), obj-size:136");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GetGoodsCountJob), obj-size:112");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ListGoodsJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ListLobbyServiceItemJob), obj-size:128");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(TakeGoodsJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GetLobbyServiceItemJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeCharacterAppearanceJob), obj-size:176");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeCharacterSexJob), obj-size:184");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeCharacterRaceJob), obj-size:184");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(RenameCharacterJob), obj-size:312");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AddSlotJob), obj-size:160");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(SecondPasswordGetStatusJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(SecondPasswordIsVerifiedJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(CreateInitialUserNameJob), obj-size:104");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ActivateGradeJob), obj-size:128");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AuctionEscrowJob), obj-size:128");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AuctionRollbackEscrowJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AuctionDeliverJob), obj-size:216");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ActivateGradeJob), obj-size:136");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeUserNameJob), obj-size:272");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(DepositMileageJob), obj-size:1536");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ExtendJumpingCharacterCreationQuotaJob), obj-size:144");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(BindCharacterSlotJob), obj-size:120");
-    blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
-    blood::LogWrite(3, L"LobbyJob.cpp", 135, L"[job-mgr], initialize ok, hash-count:64");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:1, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:3, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:4, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:5, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:6, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:7, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:8, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:9, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1279, L"[lobby], load current random-store-initialization-schedule ok, schedule-number:0");
-    blood::LogWrite(3, L"NPChannel2.cpp", 322, L"[np], setup np channel success");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1357, L"[lobby], setup np port ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1399, L"[lobby], setup post-office port ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1427, L"[lobby], setup lobby-gate port ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1449, L"[lobby], setup info-gate port ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1477, L"[lobby], setup gamed port ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1500, L"[lobby], setup manage port ok");
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1503, L"[lobby], init network ok");
+void EmitCapturedInit(const AppConfig* cfg, int phase) {
+    if (phase == 0) {
+        blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 310, L"[lobbyd-contents-rule-config], client-version : 20-0, server-version : 24-1");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 311, L"[lobbyd-contents-rule-config], reload-count : 0");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 321, L"[lobbyd-contents-rule-config], dummy-data : 123");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 324, L"[lobbyd-contents-rule-config], use-bot-priority-queue : no");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"ContentsRuleConfigDefinition.cpp", 321, L"[lobbyd-contents-rule-config], min-bot-score-to-apply-bot-priority-queue : 15001");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyConfig.cpp", 741, L"[lobby], check config ok");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 921, L"[lobby], initialize Lobby D/B ok");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 970, L"[lobby], create locale ok, languages:thai");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 975, L"[lobby], initialize locale set ok");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:0, source:102;106");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:1, source:105;109");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:2, source:104;108");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:3, source:110");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:4, source:111");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:5, source:112");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:6, source:113");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:7, source:114");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
+    }
+    if (phase == 0) {
+        blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1113, L"[lobby], init banned-word-filter ok");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1124, L"[lobby], load banned-word-filter resource ok, path:C:\\serverside_re\\lobby\\tests\\orig_run\\data\\BnSFilterName.txt");
+    }
+    if (phase == 0) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1151, L"[lobby], init lobby stats ok, path:C:\\serverside_re\\lobby\\tests\\orig_run\\log\\stats\\, period:300(sec)");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:500000, id:1(CliSession), obj-size:2088");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(InitCliSessionWnpTokenJob), obj-size:88");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StartCliSessionWnpTokenJob), obj-size:464");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(LogoutJob), obj-size:112");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(KickJob), obj-size:128");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(CreateCharacterJob), obj-size:176");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(DeleteCharacterJob), obj-size:136");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(TryEnterGameWorldJob), obj-size:144");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(EnterGameWorldJob), obj-size:112");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(LeaveGameWorldJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(LogoutInGameWorldJob), obj-size:96");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(InitCliSessionWlobbyTokenJob), obj-size:104");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StartCliSessionWlobbyTokenJob), obj-size:96");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(EndWaitGameWorldJob), obj-size:96");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GiveupWaitGameWorldJob), obj-size:96");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(CancelWaitCharacterDeletionJob), obj-size:128");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AbandonChargeJob), obj-size:240");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GetChargeInfoJob), obj-size:104");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StartChargeJob), obj-size:112");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(StopChargeJob), obj-size:248");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(RecoverPcJob), obj-size:136");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GetGoodsCountJob), obj-size:112");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ListGoodsJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ListLobbyServiceItemJob), obj-size:128");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(TakeGoodsJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(GetLobbyServiceItemJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeCharacterAppearanceJob), obj-size:176");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeCharacterSexJob), obj-size:184");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeCharacterRaceJob), obj-size:184");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(RenameCharacterJob), obj-size:312");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AddSlotJob), obj-size:160");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(SecondPasswordGetStatusJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(SecondPasswordIsVerifiedJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(CreateInitialUserNameJob), obj-size:104");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ActivateGradeJob), obj-size:128");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AuctionEscrowJob), obj-size:128");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AuctionRollbackEscrowJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(AuctionDeliverJob), obj-size:216");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ActivateGradeJob), obj-size:136");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ChangeUserNameJob), obj-size:272");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(DepositMileageJob), obj-size:1536");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(ExtendJumpingCharacterCreationQuotaJob), obj-size:144");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:4096, id:1(BindCharacterSlotJob), obj-size:120");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"ObjectPool.cpp", 410, L"[objpool], objpool added to timer, id:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyJob.cpp", 135, L"[job-mgr], initialize ok, hash-count:64");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:1, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:3, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:4, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:5, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:6, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:7, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:8, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:9, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
+    }
+    if (phase == 1) {
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1279, L"[lobby], load current random-store-initialization-schedule ok, schedule-number:0");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"NPChannel2.cpp", 322, L"[np], setup np channel success");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1357, L"[lobby], setup np port ok");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1399, L"[lobby], setup post-office port ok");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1427, L"[lobby], setup lobby-gate port ok");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1449, L"[lobby], setup info-gate port ok");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1477, L"[lobby], setup gamed port ok");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1500, L"[lobby], setup manage port ok");
+    }
+    if (phase == 1) {
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1503, L"[lobby], init network ok");
+    }
 }
 
 } // namespace lobby

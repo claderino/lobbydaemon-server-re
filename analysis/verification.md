@@ -83,9 +83,48 @@ gamed unknown wid → `060003000900`, manage version mismatch → `060003000700`
 string from the private `cert.cfg` and call `dbo.umsp_RetrieveGameWorldList()` (17 columns).
 Production `LobbyDB` was not modified.
 
-## 7. Known limitations
+## 7. Differential business-command suite (second pass)
 
-* No full business logic for character/guild services, matching, mileage or NP job state machine.
-* Big hello replies are captured byte-exact for the shipped world data; a different DB/world set
-  would need new captures.
-* Post-config framework runtime lines differ from the original's internal session/NP output.
+`tests/e2e/run_diff.ps1` starts the original and then the reconstruction on the *same* private
+ports (22800/22801/22802/32800) with identical fakes, runs `probe_correct.py`,
+`probe_business.py` and `probe_hello.py`, and compares the captured reply lines with
+`Compare-Object`. Final result (`analysis/e2e_final.txt`):
+
+```
+ALL WIRE REPLIES IDENTICAL (original vs reconstruction)
+```
+
+Covered scenarios and byte-exact replies:
+
+| Command | Original | Reconstruction |
+|---------|----------|----------------|
+| manage hello cmd 1 | `04000200` | `04000200` |
+| manage announce cmd 4 | no reply, session closed | no reply, session closed |
+| info-gate hello cmd 1 | `0f000200070000000100791e791e01` | identical (composed from DB rows) |
+| info-gate get-world-info-list cmd 7 | `0f000800070000000100791e791e01` | identical |
+| info-gate auth-token-req cmd 4 | `16000600010000000000000002000000000000000400` | identical |
+| gamed hello cmd 1 | `5200020008…` | identical |
+| gamed cmd 4 | `3c74696d656f75743e` (`<timeout>`) | identical |
+| lobby-gate hello cmd 1 | `530002004b…` | identical |
+| rejection paths (versions/ids) | matching reason codes | matching reason codes |
+
+The world-info replies are composed at runtime from the rows returned by
+`dbo.umsp_RetrieveGameWorldList()` (cluster 7801, world 7801, usable/enterable, name
+"Koldrak's Wrath", crowdedness 1), not from canned bytes.
+
+## 8. RE artifacts for the command tables
+
+* `analysis/mem/LobbyDaemon.exe.mem.exe` — read-only dump of a private running original.
+* `analysis/decomp/unknown.c` — Ghidra headless decompilation.
+* `analysis/command_tables.txt` — decoded command → handler RVAs per port.
+* `analysis/handler_formats.py` — recovered wire format strings per handler function.
+* `analysis/find_xrefs.py`, `decode_tables.py`, `showfn.py`, `findfun.py` — analysis tools.
+
+## 9. Known limitations
+
+* The large lobby-gate/gamed hello payloads are still captured byte-exact for the shipped
+  world data; a different DB/world set would need new captures.
+* Character/guild/matching/mileage job state machines and the full NP STS protocol are not
+  implemented.
+* Some post-config framework runtime lines differ in ordering from the original's internal
+  session/NP output; daemon-list/game-world records are now derived from live config/DB data.

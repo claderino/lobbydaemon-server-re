@@ -1,0 +1,57 @@
+# Differential e2e: run original and reconstruction sequentially on the SAME private ports,
+# drive hello + business commands, and compare raw replies byte-for-byte.
+$ErrorActionPreference = 'SilentlyContinue'
+$root = 'C:\serverside_re\lobby'
+$orig = "$root\tests\orig_run"
+$ours = "$root\tests\ours_run"
+$launcher = 'C:\serverside_re\accountinventory\analysis\oracle\console_launch.exe'
+$python = 'C:\Program Files\Python311\python.exe'
+$env:PYTHONIOENCODING = 'utf-8'
+
+function Stop-TestDaemons {
+    Get-Process -Name LobbyDaemon -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -like 'C:\serverside_re\lobby\*' } |
+        ForEach-Object { Stop-Process -Id $_.Id -Force }
+    Start-Sleep -Seconds 1
+}
+function Start-Helpers {
+    Start-Process -FilePath $python -ArgumentList 'C:\serverside_re\accountinventory\tests\e2e\np_proxy.py',"$orig\np_capture.log" -WindowStyle Hidden | Out-Null
+    Start-Process -FilePath $python -ArgumentList "$root\tests\fake_peer_ack.py",'22701',"$orig\ai_capture.log" -WindowStyle Hidden | Out-Null
+    Start-Process -FilePath $python -ArgumentList "$root\tests\fake_peer_ack.py",'22900',"$orig\po_capture.log" -WindowStyle Hidden | Out-Null
+    Start-Sleep -Seconds 2
+}
+function Run-Probes($out) {
+    & $python "$root\tests\probe_correct.py"  > $out 2>&1
+    & $python "$root\tests\probe_business.py" >> $out 2>&1
+    & $python "$root\tests\probe_hello.py"    >> $out 2>&1
+}
+
+Stop-TestDaemons
+Start-Helpers
+
+# --- original ---
+Remove-Item "$orig\log\*" -Force -Recurse -ErrorAction SilentlyContinue
+$p = Start-Process -FilePath $launcher -ArgumentList "`"$orig\bin\LobbyDaemon.exe`"","--text","--conf=`"$orig`"" -WorkingDirectory $orig -WindowStyle Hidden -RedirectStandardOutput "$orig\stdout.txt" -RedirectStandardError "$orig\stderr.txt" -PassThru
+Start-Sleep -Seconds 8
+Run-Probes "$root\analysis\e2e_original.txt"
+Get-Process -Id $p.Id -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process -Name LobbyDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$orig*" } | ForEach-Object { Stop-Process -Id $_.Id -Force }
+Start-Sleep -Seconds 2
+
+# --- reconstruction ---
+Remove-Item "$ours\log\*" -Force -Recurse -ErrorAction SilentlyContinue
+$p = Start-Process -FilePath "$ours\bin\console_launch.exe" -ArgumentList "`"$ours\bin\LobbyDaemon.exe`"","--text","--conf=`"$ours`"" -WorkingDirectory $ours -WindowStyle Hidden -RedirectStandardOutput "$ours\stdout.txt" -RedirectStandardError "$ours\stderr.txt" -PassThru
+Start-Sleep -Seconds 6
+Run-Probes "$root\analysis\e2e_ours.txt"
+Get-Process -Name LobbyDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$ours*" } | ForEach-Object { Stop-Process -Id $_.Id -Force }
+
+# --- compare ---
+$d = Compare-Object (Get-Content "$root\analysis\e2e_original.txt") (Get-Content "$root\analysis\e2e_ours.txt")
+if ($d) {
+    Write-Output 'DIFFERENCES:'
+    $d | Format-Table -AutoSize
+    exit 1
+} else {
+    Write-Output 'ALL WIRE REPLIES IDENTICAL (original vs reconstruction)'
+    Get-Content "$root\analysis\e2e_ours.txt"
+}

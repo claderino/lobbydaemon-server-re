@@ -18,6 +18,11 @@ stdout.txt
 np_capture.log
 *_capture.log
 
+# Large unpacked-image binaries (regenerable via analysis/dump_process.py)
+analysis/mem/*.exe
+analysis/mem/image.raw
+analysis/ghidra_proj/
+
 # Local DB copies (never commit production data)
 *.bak
 *.mdf
