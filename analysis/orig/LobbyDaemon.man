@@ -1,0 +1,88 @@
+﻿<?xml version='1.0' encoding='utf-8' standalone='yes'?>
+<instrumentationManifest
+    xmlns="http://schemas.microsoft.com/win/2004/08/events"
+    xmlns:trace="http://schemas.microsoft.com/win/2004/08/events/trace"
+    xmlns:win="http://manifests.microsoft.com/win/2004/08/windows/events"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://schemas.microsoft.com/win/2004/08/events eventman.xsd"
+    >
+  <instrumentation>
+    <counters
+			xmlns="http://schemas.microsoft.com/win/2005/12/counters"
+			xmlns:auto-ns1="http://schemas.microsoft.com/win/2004/08/events"
+			schemaVersion="1.1"
+			>
+      <provider callback = "custom"
+                applicationIdentity = "LobbyDaemon.exe"
+                providerName = "LobbyDaemon"
+                providerType = "userMode"
+                symbol = "LobbyDaemon"
+                providerGuid = "{0374222D-2E11-4bb7-A251-A3A58C325D1B}">
+        <counterSet	guid = "{CC569971-85F5-43f2-B8C7-74D851DD57D9}"
+							uri = "BnS.LobbyDaemon.SystemCounterSet"
+							name = "BnS LobbyDaemon SystemCounterSet"
+							description = "BnS LobbyDaemon SystemCounterSet"
+							symbol = "System"
+							instances = "multiple">
+          <counter id = "1"
+                   uri = "BnS.LobbyDaemon.SystemCounterSet.TotalSessionCount"
+                   name = "TotalSessionCount"
+                   description = "Total Client Session Count"
+                   type = "perf_counter_large_rawcount"
+                   detailLevel = "standard">
+          </counter>
+          <counter id = "2"
+                   uri = "BnS.LobbyDaemon.SystemCounterSet.InLobbySessionCount"
+                   name = "InLobbySessionCount"
+                   description = "Total In Lobby Session Count"
+                   type = "perf_counter_large_rawcount"
+                   detailLevel = "standard">
+          </counter>
+        </counterSet>
+        <counterSet	guid = "{EFAB60A9-E55E-4A49-B5CF-93B3505CFCE2}"
+							uri = "BnS.LobbyDaemon.WorldClusterCounterSet"
+							name = "BnS LobbyDaemon WorldClusterCounterSet"
+							description = "BnS LobbyDaemon WorldClusterCounterSet"
+							symbol = "WorldCluster"
+							instances = "multiple">
+          <counter id = "1"
+                   uri = "BnS.LobbyDaemon.WorldClusterCounterSet.WorldClusterId"
+                   name = "WorldClusterId"
+                   description = "World Cluster Id"
+                   type = "perf_counter_large_rawcount"
+                   detailLevel = "standard">
+          </counter>
+          <counter id = "2"
+                   uri = "BnS.LobbyDaemon.WorldClusterCounterSet.MaxPlayerCount"
+                   name = "MaxPlayerCount"
+                   description = "max player count of world cluster"
+                   type = "perf_counter_large_rawcount"
+                   detailLevel = "standard">
+          </counter>
+          <counter id = "3"
+                   uri = "BnS.LobbyDaemon.WorldClusterCounterSet.CurrentPlayerCount"
+                   name = "CurrentPlayerCount"
+                   description = "current player count of world cluster"
+                   type = "perf_counter_large_rawcount"
+                   detailLevel = "standard">
+          </counter>
+          <counter id = "4"
+                   uri = "BnS.LobbyDaemon.WorldClusterCounterSet.MaxWaitingCount"
+                   name = "MaxWaitingPlayerCount"
+                   description = "max waiting count of world cluster"
+                   type = "perf_counter_large_rawcount"
+                   detailLevel = "standard">
+          </counter>
+          <counter id = "5"
+                   uri = "BnS.LobbyDaemon.WorldClusterCounterSet.CurrentWaitingCount"
+                   name = "CurrentWaitingCount"
+                   description = "current waiting count of world cluster"
+                   type = "perf_counter_large_rawcount"
+                   detailLevel = "standard">
+          </counter>
+        </counterSet>
+      </provider>
+    </counters>
+  </instrumentation>
+</instrumentationManifest>

@@ -1,0 +1,314 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<config module='lobbyd'>
+	<!-- ==== path ==== -->
+	<!-- [REQ] full root path -->
+	<option name='root-path' value='C:\serverside_re\lobby\tests\orig_run\'/>
+	<!-- [REQ] full log path -->
+	<option name='log-path' value='C:\serverside_re\lobby\tests\orig_run\log\'/>
+	<!-- [REQ] full config path -->
+	<option name='config-path' value='C:\serverside_re\lobby\tests\orig_run\config\'/>
+	<!-- [REQ] full data path -->
+	<option name='data-path' value='C:\serverside_re\lobby\tests\orig_run\data\'/>
+	<!-- ==== certification ==== -->
+	<!-- [REQ] certification file path -->
+	<option name='cert' value='C:\serverside_re\lobby\tests\orig_run\cert.cfg'/>
+	<!-- ==== system configuration ==== -->
+	<!-- [OPT] 0 is system recommend -->
+	<option name='worker-thread' value='1'/>
+	<!-- [OPT] 0: no dump, 1: minimal dump(default), 2: full dump -->
+	<option name='dump-type' value='0'/>
+	<!-- [OPT] interval of timer(msec) -->
+	<option name='timer-interval' value='500'/>
+	<!-- [OPT] max time of timer(sec) -->
+	<option name='timer-max-time' value='20'/>
+	<!-- [OPT] msec. for debugging. 0 means pool object be reused immediately. caution, in service mode, pool object do not wait for reuse -->
+	<option name='wait-time-for-reuse-pool-object' value='0'/>
+	<!-- [REQ] min. of reserved lobby-gate world id range -->
+	<option name='reserved-lobby-gate-wid-range-min' value='1'/>
+	<!-- [REQ] max. of reserved lobby-gate world id range -->
+	<option name='reserved-lobby-gate-wid-range-max' value='99'/>
+	<!-- [REQ] min. of reserved game-world world id range -->
+	<option name='reserved-game-world-wid-range-min' value='1'/>
+	<!-- [REQ] max. of reserved game-world world id range -->
+	<option name='reserved-game-world-wid-range-max' value='9999'/>
+	<!-- [OPT] event object bit flag for writing failed event object log, 3:session, 5:timer. default 40(101000 session and timer) -->
+	<option name='type-for-failed-event-object-log' value='40'/>
+	<!-- ==== session configuration ==== -->
+	<!-- [REQ] 0 means default internal session count -->
+	<option name='max-np-session-count' value='0'/>
+	<!-- [REQ] 0 means default internal session count -->
+	<option name='max-lobby-gate-session-count' value='100'/>
+	<!-- [REQ] 0 means default internal session count -->
+	<option name='max-info-gate-session-count' value='100'/>
+	<!-- [REQ] 0 means default internal session count -->
+	<option name='max-game-world-session-count' value='1000'/>
+	<!-- [REQ] 0 means default manage session count -->
+	<option name='max-management-session-count' value='100'/>
+	<!-- [REQ] 0 means default internal session count -->
+	<option name='max-postoffice-session-count' value='0'/>
+	<!-- ==== network configuration ==== -->
+	<!-- [REQ] NP program-id. 302:live(QA), 303:program, 304:internal, 305:branch -->
+	<option name='np-program-id' value='1820'/>
+	<!-- [REQ] NP game-code. bns:live(QA), bnsprog:program, bnsintr:internal, bnsbr:branch -->
+	<option name='np-game-code' value='bnsgrnTH'/>
+	<!-- [REQ] NP bns-server app-id(GUID). bnsserver:D5099619-B2F2-26EB-8DDA-DD084E83DB1B, bnstestserver:2F12DCE2-A63E-DF2C-1944-F2BF61049C05 -->
+	<option name='np-app-id' value='4C7957B3-8B3B-41A5-9CA2-F1079DDFAABF'/>
+	<!-- [REQ] NP bns-client app-id(GUID). bnsclient:B0D42105-0CB6-BC9F-3CB2-BE28A0662340, bnstestclient:18A2B067-7A7E-DA99-CDF1-3BBE3BE93F68 -->
+	<option name='np-client-app-id' value='099AAC38-91DA-4317-8C6E-79D096EA97B3'/>
+	<!-- [REQ] np ip address -->
+	<option name='np-address' value='127.0.0.1'/>
+	<!-- [REQ] np port -->
+	<option name='np-port' value='16602'/>
+	<!-- [REQ] world port -->
+	<option name='world-port' value='22800'/>
+	<!-- [REQ] lobby gate port -->
+	<option name='lobby-gate-port' value='22801'/>
+	<!-- [REQ] manage port -->
+	<option name='manage-port' value='32800'/>
+	<!-- [REQ] post-office ip address -->
+	<option name='post-office-address' value='127.0.0.1'/>
+	<!-- [REQ] post-office port -->
+	<option name='post-office-port' value='22900'/>
+	<!-- ==== locale configuration ==== -->
+	<!-- [REQ] support languages. sperated by ';'. supports:[default(alphabet&korean)|korean|english|japanese|chineses|chineset|russian|french|german|thai|vietnamese] -->
+	<option name='support-languages' value='thai'/>
+	<!-- ==== lobby configuration ==== -->
+	<!-- [REQ] world-id of lobby daemon -->
+	<option name='lobby-world-id' value='10050'/>
+	<!-- [REQ] cli-session hash count. 0 means system default. -->
+	<option name='cli-session-hash-count' value='64'/>
+	<!-- [REQ] cli-session initial object pool size. 0 means no preparance -->
+	<option name='init-client-session-count' value='500000'/>
+	<!-- [REQ] lobby-job hash count. 0 means system default. -->
+	<option name='lobby-job-hash-count' value='64'/>
+	<!-- [REQ] lobby-job initial object pool size. 0 means no preparance -->
+	<option name='init-lobby-job-count' value='4096'/>
+	<!-- [REQ] account hash count. 0 means system default. -->
+	<option name='account-hash-count' value='64'/>
+	<!-- [REQ] msec. life time of lobby job's transaction -->
+	<option name='lobby-job-transaction-life-time' value='30000'/>
+	<!-- [REQ] msec. life time of lobby token -->
+	<option name='lobby-token-life-time' value='30000'/>
+	<!-- [REQ] msec. update period of world-info-list -->
+	<option name='world-info-list-update-period' value='5000'/>
+	<!-- [REQ] msec. timeout of waiting stop play game-world -->
+	<option name='stop-play-game-world-timeout' value='30000'/>
+	<!-- [REQ] whether check ip mismatch or not -->
+	<option name='check-ip-mismatch' value='yes'/>
+	<!-- [REQ] 사용자의 IP 주소를 D/B에 수집할지 여부. yes이면, 수집한다. 한국의 경우 '정보통신망법 시행령 개정에 따른 개인정보 유효기간 단축'으로 수집하지 않도록 설정(no)하여야 한다. -->
+	<option name='store-user-ip-address' value='yes'/>
+	<!-- [REQ] 사용자의 계정명을 D/B에 수집할지 여부. yes이면, 수집한다. 한국의 경우 '정보통신망법 시행령 개정에 따른 개인정보 유효기간 단축'으로 수집하지 않도록 설정(no)하여야 한다. -->
+	<option name='store-game-account-name' value='yes'/>
+	<!-- [REQ] whether enable friend message notification or not -->
+	<option name='enable-friend-message-notification' value='yes'/>
+	<!-- [OPT] GUID. recipient app-id list for broadcasting message to friends. seperate by ';'. bnsclient:B0D42105-0CB6-BC9F-3CB2-BE28A0662340, bnstestclient:2F12DCE2-A63E-DF2C-1944-F2BF61049C05, plaync:206A130F-BF96-667A-4E4B-FE1A62583117, ncmessenger:452EB954-F453-3690-7C37-A810D2CC1BE5. -->
+	<option name='friend-message-recipient-app-id-list' value='099AAC38-91DA-4317-8C6E-79D096EA97B3'/>
+	<!-- [REQ] whether enable second-password or not -->
+	<option name='enable-second-password' value='no'/>
+	<!-- [OPT] type of second-password for lobby. -->
+	<option name='second-password-type' value='3'/>
+	<!-- [REQ] whether enable activity status or not -->
+	<option name='enable-activity-status' value='no'/>
+	<!-- [OPT] sec. period to decide resting activity status. -->
+	<option name='activity-resting-status-period' value='2592000'/>
+	<!-- [OPT] sec. period to decide pre-resting activity status. -->
+	<option name='activity-pre-resting-status-period' value='1296000'/>
+	<!-- [OPT] whether enable np get user info protocol or not. -->
+	<option name='enable-np-get-user-info' value='no'/>
+	<!-- [OPT] whether enable content-ban or not. -->
+	<option name='enable-content-ban' value='no'/>
+	<!-- [OPT] whether enable rms-inquery or not. -->
+	<option name='enable-rms-inquiry' value='no'/>
+	<!-- [OPT] content ban id for restricting to create jumping character. 0 means no restriction -->
+	<option name='content-ban-id-for-jumping-character' value='5'/>
+	<!-- [OPT] whether enable game-time-schedule service or not -->
+	<option name='enable-game-time-schedule' value='no'/>
+	<!-- [OPT] age. users under this age are classified as teen. 0 means no classification needed. -->
+	<option name='teen-age-boundary' value='0'/>
+	<!-- [OPT] whether enable np recv completion log or not. -->
+	<option name='enable-np-recv-completion-log' value='no'/>
+	<!-- ==== character configuration ==== -->
+	<!-- [REQ] allowed minimum length of character name -->
+	<option name='allowed-min-character-name-length' value='3'/>
+	<!-- [REQ] allowed maximum length of character name -->
+	<option name='allowed-max-character-name-length' value='16'/>
+	<!-- [REQ] allowed space amount of character name -->
+	<option name='allowed-character-name-space-amount' value='1'/>
+	<!-- [REQ] sec. duration of forbiding recycle renamed character name -->
+	<option name='character-name-reuse-limit-duration' value='604800'/>
+	<!-- [REQ] yes:wait deletion, no:direct deletion -->
+	<option name='wait-character-deletion' value='yes'/>
+	<!-- [REQ] sec. short term wait character deletion time. below level criteria -->
+	<option name='short-term-character-deletion-time' value='300'/>
+	<!-- [REQ] sec. long term wait character deletion time. equal to or above level criteria -->
+	<option name='long-term-character-deletion-time' value='604800'/>
+	<!-- [REQ] criteria level for wait for short term or long term. -->
+	<option name='long-term-character-deletion-criteria-level' value='16'/>
+	<!-- [REQ] sec. period of character deletion scheduler. -->
+	<option name='character-deletion-scheduler-period' value='30'/>
+	<!-- [REQ] concurrent processing count of character deletion scheduler. -->
+	<option name='character-deletion-scheduler-concurrent-processing-count' value='50'/>
+	<!-- [REQ] max slot count. -->
+	<option name='max-slot-count' value='20'/>
+	<!-- [REQ] enable/disable numeric characters for name of character. -->
+	<option name='enable-numeric-for-character-name' value='yes'/>
+	<!-- [REQ] force sentence case for name of character. -->
+	<option name='force-sentence-case-for-character-name' value='yes'/>
+	<!-- [REQ] enable/disable multilingual for name of character. -->
+	<option name='enable-multilingual-for-character-name' value='yes'/>
+	<!-- [OPT] forbidden characters for name of character. -->
+	<option name='forbidden-characters-for-character-name' value=''/>
+	<!-- [OPT] enable/disable jumping character creation -->
+	<option name='enable-jumping-character-creation' value='yes'/>
+	<!-- [OPT] enable/disable use of jumping character creation quota. including quota checking, quota consumption -->
+	<option name='use-jumping-character-creation-quota' value='yes'/>
+	<!-- ==== guild configuration ==== -->
+	<!-- [REQ] allowed minimum length of guild name -->
+	<option name='allowed-min-guild-name-length' value='3'/>
+	<!-- [REQ] allowed maximum length of guild name -->
+	<option name='allowed-max-guild-name-length' value='16'/>
+	<!-- [REQ] allowed space amount of guild name -->
+	<option name='allowed-guild-name-space-amount' value='1'/>
+	<!-- [REQ] sec. duration of forbiding recycle renamed guild name -->
+	<option name='guild-name-reuse-limit-duration' value='604800'/>
+	<!-- [REQ] enable/disable numeric characters for name of guild name. -->
+	<option name='enable-numeric-for-guild-name' value='yes'/>
+	<!-- [REQ] force sentence case for name of guild name. -->
+	<option name='force-sentence-case-for-guild-name' value='yes'/>
+	<!-- [REQ] enable/disable multilingual for name of guild name. -->
+	<option name='enable-multilingual-for-guild-name' value='yes'/>
+	<!-- [OPT] forbidden characters for name of guild name. -->
+	<option name='forbidden-characters-for-guild-name' value=''/>
+	<!-- ==== user-name configuration ==== -->
+	<!-- [REQ] enable/disable initial user name. Default no -->
+	<option name='initial-user-name-enable' value='no'/>
+	<!-- [OPT] initial user-name prefix list. seperated by ';' -->
+	<option name='initial-user-name-prefix-list' value=''/>
+	<!-- [REQ] allowed minimum length of user name -->
+	<option name='allowed-min-user-name-length' value='3'/>
+	<!-- [REQ] allowed maximum length of user name -->
+	<option name='allowed-max-user-name-length' value='16'/>
+	<!-- [REQ] force sentence case for name of user name. -->
+	<option name='force-sentence-case-for-user-name' value='yes'/>
+	<!-- [REQ] enable/disable multilingual for name of user name. -->
+	<option name='enable-multilingual-for-user-name' value='yes'/>
+	<!-- ==== account inventory configuration ==== -->
+	<!-- [REQ] whether use account inventory or not -->
+	<option name='use-account-inventory' value='yes'/>
+	<!-- [REQ] account inventory ip address -->
+	<option name='account-inventory-adress' value='127.0.0.1'/>
+	<!-- [REQ] account inventory port -->
+	<option name='account-inventory-port' value='22701'/>
+	<!-- [REQ] 0 means default account inventory session count -->
+	<option name='account-inventory-max-session-count' value='0'/>
+	<!-- ==== info-gate configuration ==== -->
+	<!-- [REQ] whether use info-gate or not -->
+	<option name='use-info-gate' value='yes'/>
+	<!-- [OPT] info-gate listen port for lobby accept -->
+	<option name='info-gate-port' value='22802'/>
+	<!-- [OPT] info-gate public ip address for client access -->
+	<option name='info-gate-public-address' value='172.17.86.194'/>
+	<!-- [OPT] info-gate public port for client access -->
+	<option name='info-gate-public-port' value='12100'/>
+	<!-- ==== charge configuration ==== -->
+	<!-- [REQ] whether apply charge process or not -->
+	<option name='apply-charge' value='no'/>
+	<!-- [REQ] free play type. 0:none, 1:trial, 2:F2P -->
+	<option name='free-play-type' value='0'/>
+	<!-- [REQ] level limitation of trial play -->
+	<option name='trial-play-limit-level' value='0'/>
+	<!-- [REQ] whether enter world (no charge and in pc cafe and f2p) or not -->
+	<option name='limit-not-charge-pc-cafe' value='no'/>
+	<!-- ==== grade configuration ==== -->
+	<!-- [OPT] whether use grade(yes or no) -->
+	<option name='use-grade' value='yes'/>
+	<!-- [OPT] whether use grade level(yes or no) -->
+	<option name='use-grade-level' value='yes'/>
+	<!-- [OPT] grade level group id for getting grade level info. either 'grade-level-group-id' or 'game-grade-key-for-get-level' must be defined when 'use-grade-level' is 'yes' -->
+	<option name='grade-level-group-id' value='0'/>
+	<!-- [OPT] game grade key for getting grade level info. either 'grade-level-group-id' or 'game-grade-key-for-get-level' must be defined when 'use-grade-level' is 'yes' -->
+	<option name='game-grade-key-for-get-level' value='201'/>
+	<!-- [OPT] whether use grade priority queue(yes or no) -->
+	<option name='use-grade-priority-queue' value='yes'/>
+	<!-- [OPT] game grade key for using grade priority queue -->
+	<option name='grade-priority-queue-game-grade-key' value='201'/>
+	<!-- [OPT] whether enable reload grade-list while return to lobby or not -->
+	<option name='enable-reload-grade-while-return-to-lobby' value='yes'/>
+	<!-- ==== service configuration ==== -->
+	<!-- [REQ] min. of lobby-service-item data-id -->
+	<option name='min-lobby-service-item-data-id' value='1'/>
+	<!-- [REQ] max. of lobby-service-item data-id -->
+	<option name='max-lobby-service-item-data-id' value='999'/>
+	<!-- [REQ] item data id candidates for change character appearance service. seperate by ';' -->
+	<option name='change-character-appearance-item-data-ids' value='102;106'/>
+	<!-- [REQ] item data id candidates for change character sex service. seperate by ';' -->
+	<option name='change-character-sex-item-data-ids' value='112'/>
+	<!-- [REQ] item data id candidates for change character race service. seperate by ';' -->
+	<option name='change-character-race-item-data-ids' value='113'/>
+	<!-- [REQ] whether permit enter world or not for stuck character by change character appearance service -->
+	<option name='permit-enter-world-in-change-character-appearance' value='yes'/>
+	<!-- [REQ] item data id candidates for rename character service. seperate by ';' -->
+	<option name='rename-character-item-data-ids' value='105;109'/>
+	<!-- [REQ] item data id candidates for rename character service by system . seperate by ';' -->
+	<option name='rename-character-by-system-item-data-ids' value='114'/>
+	<!-- [REQ] item data id candidates for add slot service. seperate by ';' -->
+	<option name='add-slot-item-data-ids' value='104;108'/>
+	<!-- [OPT] whether enable change user name service or not. -->
+	<option name='enable-change-user-name-service' value='no'/>
+	<!-- [REQ] item data id candidates for change user name. seperate by ';' -->
+	<option name='change-user-name-item-data-ids' value='110'/>
+	<!-- [REQ] whether check max capacity of slot for add slot service or not. -->
+	<option name='check-slot-capacity' value='yes'/>
+	<!-- [OPT] whether enable auction escrow service or not. -->
+	<option name='enable-auction-escrow-service' value='yes'/>
+	<!-- [OPT] unit money for auction escrow -->
+	<option name='auction-escrow-unit-money' value='10000'/>
+	<!-- [OPT] money item key for auction escrow -->
+	<option name='auction-escrow-money-item-key' value='66001'/>
+	<!-- [REQ] item data id candidates for extend jumping character creation quota service. seperate by ';' -->
+	<option name='extend-jumping-character-creation-quota-item-data-ids' value='111'/>
+	<!-- ==== mileage configuration ==== -->
+	<!-- [OPT] whether enable mileage service or not. -->
+	<option name='enable-mileage' value='no'/>
+	<!-- [OPT] mileage deposit request-code for virtual currency service. default '9' -->
+	<option name='mileage-deposit-request-code' value='9'/>
+	<!-- [OPT] mileage deposit-reason-code for virtual currency service. default '5' -->
+	<option name='mileage-deposit-reason' value='5'/>
+	<!-- [OPT] min. deposit period of mileage. 'pc-cafe' mileage only. default 30 minutes. -->
+	<option name='mileage-deposit-period' value='30'/>
+	<!-- [OPT] week. scheduling weeks for mileage. default 4 weeks. -->
+	<option name='mileage-schedule-week-count' value='4'/>
+	<!-- [OPT] whether enable mileage deposit notification via np or not. 'pc-cafe' mileage only. -->
+	<option name='enable-mileage-deposit-notification' value='yes'/>
+	<!-- [OPT] whether mileage deposit batch retry on startup or not. -->
+	<option name='enable-mileage-batch-retry-on-startup' value='yes'/>
+	<!-- [OPT] count per tick(=timer-interval) for mileage deposit batch retry. -->
+	<option name='mileage-batch-retry-concurrent-count' value='50'/>
+	<!-- [OPT] whether enable game-mileage or not. -->
+	<option name='enable-game-mileage' value='yes'/>
+	<!-- [OPT] virtual-currency-id for game mileage. -->
+	<option name='game-mileage-virtual-currency-id' value='51'/>
+	<!-- [OPT] deposit-request-code for game mileage. -->
+	<option name='game-mileage-deposit-request-code' value='9'/>
+	<!-- [OPT] deposit-reason-code for game mileage -->
+	<option name='game-mileage-deposit-reason-code' value='5'/>
+	<!-- [OPT] days. effectivate-duration for game-mileage. 0 means unlimited. -->
+	<option name='game-mileage-effective-duration-in-days' value='0'/>
+	<!-- ==== F2P configuration ==== -->
+	<!-- [OPT] virtual-currency-id for game cash(bcoin free). -->
+	<option name='game-cash-virtual-currency-id' value='51'/>
+	<!-- ==== misc. configuration ==== -->
+	<!-- [OPT] sec. export lobby stats file period. 0 means no export. -->
+	<option name='export-lobby-stats-file-period' value='300'/>
+	<!-- [REQ] sec. full directory path of lobby stats file. -->
+	<option name='export-lobby-stats-file-path' value='C:\serverside_re\lobby\tests\orig_run\log\stats\'/>
+	<!-- [REQ] where use performance monitor or not -->
+	<option name='use-perf-monitor' value='yes'/>
+	<!-- ==== tencent uic ==== -->
+	<!-- [OPT] enable/disable tencent uic or not. Default no -->
+	<option name='tencent-uic-enable' value='no'/>
+	<!-- [OPT] full config file name -->
+	<option name='tencent-uic-config' value='./bin/tss_sdk_plugin_uic_config.xml'/>
+	<!-- [OPT] tencent uic check interval : Default 10 ms -->
+	<option name='tencent-uic-inverval' value='10'/>
+</config>

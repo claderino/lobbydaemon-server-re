@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<daemon-list>
+    <!-- <lobby-gate wid='[world-id]' ip-address='[internal-IP]' internal-port='[internal-port]'/> -->
+    <lobby-gate wid='1' ip-address='127.0.0.1' internal-port='20900'/>
+</daemon-list>

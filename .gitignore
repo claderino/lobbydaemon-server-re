@@ -1,0 +1,35 @@
+# Build intermediates
+*.obj
+*.exp
+*.ilk
+*.pdb
+*.map
+build/
+XmlReader_sv64/build/
+bsConsole_sv64/build/
+
+# Runtime artifacts
+log/
+logs/
+*.log
+*.tlg
+stderr.txt
+stdout.txt
+np_capture.log
+*_capture.log
+
+# Local DB copies (never commit production data)
+*.bak
+*.mdf
+*.ldf
+
+# Python
+__pycache__/
+*.pyc
+
+# Local test binaries copied from production
+tests/orig_run/bin/
+tests/ours_run/bin/
+
+# Local-only editor files
+*.swp

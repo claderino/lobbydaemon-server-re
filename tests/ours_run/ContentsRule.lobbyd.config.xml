@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config module="lobbyd-contents-rule-config">
+	<!-- [REQ] dummy data (0 ~ 1234) -->
+	<option name="dummy-data" value="123"/>
+	<!-- [REQ] BOT 대기열을 위한 옵션 추가 -->
+	<option name="use-bot-priority-queue" value="no"/>
+	<option name="min-bot-score-to-apply-bot-priority-queue" value="15001"/>
+</config>

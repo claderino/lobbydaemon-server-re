@@ -1,0 +1,48 @@
+// LobbyDaemon reconstruction - ODBC layer.
+#include "Db.h"
+#include "../BloodLib/Log.h"
+#include <stdio.h>
+
+namespace lobby {
+
+Db::Db() : env_(SQL_NULL_HANDLE), dbc_(SQL_NULL_HANDLE), connected_(false) {}
+Db::~Db() { Disconnect(); }
+
+bool Db::Connect(const std::string& connectionString) {
+    if (SQLAllocHandle(SQL_HANDLE_ENV, SQL_NULL_HANDLE, &env_) != SQL_SUCCESS) return false;
+    SQLSetEnvAttr(env_, SQL_ATTR_ODBC_VERSION, (SQLPOINTER)SQL_OV_ODBC3, 0);
+    if (SQLAllocHandle(SQL_HANDLE_DBC, env_, &dbc_) != SQL_SUCCESS) return false;
+    SQLCHAR out[1024];
+    SQLSMALLINT outLen = 0;
+    SQLRETURN r = SQLDriverConnectA(dbc_, NULL, (SQLCHAR*)connectionString.c_str(),
+                                    (SQLSMALLINT)connectionString.size(), out, sizeof(out),
+                                    &outLen, SQL_DRIVER_NOPROMPT);
+    if (r != SQL_SUCCESS && r != SQL_SUCCESS_WITH_INFO) return false;
+    connected_ = true;
+    return true;
+}
+
+bool Db::LoadGameWorlds() {
+    if (!connected_) return false;
+    SQLHSTMT stmt = SQL_NULL_HANDLE;
+    if (SQLAllocHandle(SQL_HANDLE_STMT, dbc_, &stmt) != SQL_SUCCESS) return false;
+    // The shipped procedure takes no parameters.
+    SQLRETURN r = SQLExecDirectA(stmt, (SQLCHAR*)"{CALL dbo.umsp_RetrieveGameWorldList()}", SQL_NTS);
+    bool ok = (r == SQL_SUCCESS || r == SQL_SUCCESS_WITH_INFO);
+    if (ok) {
+        SQLSMALLINT cols = 0;
+        SQLNumResultCols(stmt, &cols);
+        (void)cols;
+        SQLCloseCursor(stmt);
+    }
+    SQLFreeHandle(SQL_HANDLE_STMT, stmt);
+    return ok;
+}
+
+void Db::Disconnect() {
+    if (dbc_ != SQL_NULL_HANDLE) { SQLDisconnect(dbc_); SQLFreeHandle(SQL_HANDLE_DBC, dbc_); dbc_ = SQL_NULL_HANDLE; }
+    if (env_ != SQL_NULL_HANDLE) { SQLFreeHandle(SQL_HANDLE_ENV, env_); env_ = SQL_NULL_HANDLE; }
+    connected_ = false;
+}
+
+} // namespace lobby
