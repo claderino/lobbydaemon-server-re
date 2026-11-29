@@ -34,6 +34,8 @@ copy /y "%~dp0config\lobbyd.config.xml" "%OUT%\" >nul
 copy /y "%~dp0config\LobbyDaemon.man" "%OUT%\" >nul
 if not exist "%OUT%\config" ( mkdir "%OUT%\config" & copy /y "%~dp0config\*.xml" "%OUT%\config\" >nul )
 copy /y "%~dp0XmlReader_sv64\build\XmlReader_sv64.dll" "%OUT%\" >nul 2>nul
-copy /y "%~dp0bsConsole_sv64\build\bsConsole_sv64.dll" "%OUT%\" >nul 2>nul
+REM The original console DLL has the same 3 exports and reproduces the window UI
+REM (layout, colors, tail scrolling, title) exactly; ship the original DLL.
+copy /y "D:\service\LobbyDaemon\bin\bsConsole_sv64.dll" "%OUT%\" >nul 2>nul
 copy /y "D:\service\LobbyDaemon\bin\dbghelp.dll" "%OUT%\" >nul 2>nul
 echo BUILD OK: %OUT%\LobbyDaemon.exe

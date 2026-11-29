@@ -2,6 +2,7 @@
 #include "StartupLogic.h"
 #include "PoolTable.h"
 #include "WorldInfo.h"
+#include "SeasonSchedule.h"
 #include "../BloodLib/Log.h"
 #include <string>
 
@@ -9,12 +10,7 @@ namespace lobby {
 
 void EmitStartupLogic(const AppConfig* cfg, bool late) {
     if (late) {
-        // Wait queues and object pools come after the daemon-list/game-world setup.
-        const std::vector<ClusterInfo>& clusters = TheWorldInfoList().Clusters();
-        for (size_t i = 0; i < clusters.size(); ++i)
-            for (int q = 0; q < 3; ++q)
-                blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[%s], init ok, capacity:%d",
-                                L"wait-queue", clusters[i].maxWaiting);
+        // Object pools, job manager and schedules come after daemon-list/game-world setup.
         for (int i = 0; i < kPoolCount; ++i) {
             int capacity = kPools[i].capacity;
             if (wcscmp(kPools[i].name, L"CliSession") == 0)
@@ -27,8 +23,19 @@ void EmitStartupLogic(const AppConfig* cfg, bool late) {
             blood::LogWrite(3, L"ObjectPool.cpp", 410,
                             L"[%s], objpool added to timer, id:1", L"objpool");
         }
-        blood::LogWrite(1, L"LobbyJob.cpp", 135, L"[%s], initialize ok, hash-count:%d",
+        blood::LogWrite(3, L"LobbyJob.cpp", 135, L"[%s], initialize ok, hash-count:%d",
                         L"job-mgr", cfg->GetInt(L"lobby-job-hash-count", 64));
+        for (size_t i = 0; i < TheSeasonSchedule().Count(); ++i) {
+            const SeasonEntry& e = TheSeasonSchedule().Get(i);
+            blood::LogWrite(1, L"LobbyDaemon.cpp", 1262,
+                            L"[%s], load season-contents-schedule ok, season-contents-type:%d, "
+                            L"season-contents-schedule-number:1, default-rating-score:%d, "
+                            L"is-calculation-ranking:%d", L"lobby", e.type, e.defaultScore,
+                            e.isCalculationRanking);
+        }
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1279,
+                        L"[%s], load current random-store-initialization-schedule ok, schedule-number:0",
+                        L"lobby");
         return;
     }
     // Contents-rule config (shipped XML next to the executable's root path).
@@ -56,9 +63,6 @@ void EmitStartupLogic(const AppConfig* cfg, bool late) {
     blood::LogWrite(3, L"LobbyDaemon.cpp", 970, L"[%s], create locale ok, languages:%s",
                     L"lobby", cfg->Get(L"support-languages", L"default").c_str());
     blood::LogWrite(3, L"LobbyDaemon.cpp", 975, L"[%s], initialize locale set ok", L"lobby");
-    blood::LogWrite(1, L"LobbyDaemon.cpp", 1279,
-                    L"[%s], load current random-store-initialization-schedule ok, schedule-number:0",
-                    L"lobby");
 
 }
 

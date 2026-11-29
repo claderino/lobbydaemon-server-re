@@ -1,6 +1,6 @@
 // LobbyDaemon reconstruction - daemon-list and game-world initialization from live data.
 // Replaces captured log text with records derived from the shipped XML config files and
-// the rows returned by dbo.umsp_RetrieveGameWorldList().
+// the rows returned by dbo.umsp_RetrieveGameWorldList()/GameWorldCluster().
 #include "RuntimeInit.h"
 #include "Config.h"
 #include "WorldInfo.h"
@@ -58,6 +58,19 @@ std::vector<DaemonEntry> ParseEntries(const wchar_t* path, const char* tag) {
 void EmitRuntimeInit(const AppConfig* cfg) {
     std::wstring configPath = cfg->Get(L"config-path");
 
+    // Service-item candidates from the shipped config values.
+    const wchar_t* itemKeys[8] = {
+        L"change-character-appearance-item-data-ids", L"rename-character-item-data-ids",
+        L"add-slot-item-data-ids", L"change-user-name-item-data-ids",
+        L"extend-jumping-character-creation-quota-item-data-ids",
+        L"change-character-sex-item-data-ids", L"change-character-race-item-data-ids",
+        L"rename-character-by-system-item-data-ids"
+    };
+    for (int type = 0; type < 8; ++type)
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453,
+                        L"[%s], add service item id candidates ok, type:%d, source:%s",
+                        L"lobby", type, cfg->Get(itemKeys[type]).c_str());
+
     // --- daemon-list: lobby-gate entries (kind 3) ---
     std::wstring gateFile = configPath + L"lobby-gated-list.config.xml";
     std::vector<DaemonEntry> gates = ParseEntries(gateFile.c_str(), "lobby-gate");
@@ -80,44 +93,24 @@ void EmitRuntimeInit(const AppConfig* cfg) {
     blood::LogWrite(3, L"BLDaemonInfo.cpp", 258,
                     L"[daemon-list], load ok, final-count:%d, xml:%s", (int)(gates.size() + games.size()), gameFile.c_str());
 
-    // Service-item candidates and misc subsystems, from the shipped config values.
-    const wchar_t* itemKeys[8] = {
-        L"change-character-appearance-item-data-ids", L"rename-character-item-data-ids",
-        L"add-slot-item-data-ids", L"change-user-name-item-data-ids",
-        L"extend-jumping-character-creation-quota-item-data-ids",
-        L"change-character-sex-item-data-ids", L"change-character-race-item-data-ids",
-        L"rename-character-by-system-item-data-ids"
-    };
-    for (int type = 0; type < 8; ++type)
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453,
-                        L"[%s], add service item id candidates ok, type:%d, source:%s",
-                        L"lobby", type, cfg->Get(itemKeys[type]).c_str());
-
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1113, L"[%s], init banned-word-filter ok", L"lobby");
-    std::wstring filterPath = cfg->Get(L"data-path") + L"BnSFilterName.txt";
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1124,
-                    L"[%s], load banned-word-filter resource ok, path:%s",
-                    L"lobby", filterPath.c_str());
-    blood::LogWrite(3, L"LobbyDaemon.cpp", 1151,
-                    L"[%s], init lobby stats ok, path:%s, period:%d(sec)",
-                    L"lobby", cfg->Get(L"export-lobby-stats-file-path").c_str(),
-                    cfg->GetInt(L"export-lobby-stats-file-period", 300));
-
     blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 39, L"[perfmon-system], init ok");
 
-    // --- game-world clusters / worlds from the live DB rows ---
+    // --- game-world clusters from the live DB rows, each with three wait queues ---
     WorldInfoList& worlds = TheWorldInfoList();
-    std::set<blood::u16> clusters;
-    for (size_t i = 0; i < worlds.Count(); ++i) clusters.insert(worlds.Get(i)->clusterId);
+    const std::vector<ClusterInfo>& clusters = worlds.Clusters();
     std::wstring publicIp = cfg->Get(L"info-gate-public-address", L"0.0.0.0");
-    for (std::set<blood::u16>::iterator it = clusters.begin(); it != clusters.end(); ++it) {
-        blood::u16 cluster = *it;
+    for (size_t i = 0; i < clusters.size(); ++i) {
+        const ClusterInfo& c = clusters[i];
         blood::LogWrite(1, L"GameWorld.cpp", 349,
-                        L"[game-world-cluster], setup to, world-cluster-id:%d, public-ip:%s, internal-ip:127.0.0.1, public-port:%d, mobile-port:%d, max-player-count:7000, max-waiting-count:5000",
-                        cluster, publicIp.c_str(), cfg->GetInt(L"info-gate-public-port", 12100), 20102);
-        blood::LogWrite(1, L"GameWorld.cpp", 373, L"[game-world-cluster], setup ok, world-cluster-id:%d", cluster);
+                        L"[game-world-cluster], setup to, world-cluster-id:%d, public-ip:%s, internal-ip:127.0.0.1, public-port:%d, mobile-port:%d, max-player-count:%d, max-waiting-count:%d",
+                        c.clusterId, publicIp.c_str(), c.publicPort, g_mobilePort,
+                        c.maxPlayers, c.maxWaiting);
+        for (int q = 0; q < 3; ++q)
+            blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[%s], init ok, capacity:%d",
+                            L"wait-queue", c.maxWaiting);
+        blood::LogWrite(1, L"GameWorld.cpp", 373, L"[game-world-cluster], setup ok, world-cluster-id:%d", c.clusterId);
         blood::LogWrite(1, L"GameWorld.cpp", 921,
-                        L"[game-world-registry], setup game-world-cluster ok, world-cluster-id:%d", cluster);
+                        L"[game-world-registry], setup game-world-cluster ok, world-cluster-id:%d", c.clusterId);
     }
     for (size_t i = 0; i < worlds.Count(); ++i) {
         const WorldInfo* w = worlds.Get(i);
@@ -137,6 +130,16 @@ void EmitRuntimeInit(const AppConfig* cfg) {
                     (int)clusters.size(), (int)worlds.Count(),
                     cfg->GetInt(L"reserved-game-world-wid-range-min", 1),
                     cfg->GetInt(L"reserved-game-world-wid-range-max", 9999));
+
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1113, L"[%s], init banned-word-filter ok", L"lobby");
+    std::wstring filterPath = cfg->Get(L"data-path") + L"BnSFilterName.txt";
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1124,
+                    L"[%s], load banned-word-filter resource ok, path:%s",
+                    L"lobby", filterPath.c_str());
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1151,
+                    L"[%s], init lobby stats ok, path:%s, period:%d(sec)",
+                    L"lobby", cfg->Get(L"export-lobby-stats-file-path").c_str(),
+                    cfg->GetInt(L"export-lobby-stats-file-period", 300));
 }
 
 int LobbyInternalIp() { return g_internalIp; }

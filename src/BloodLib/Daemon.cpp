@@ -299,7 +299,9 @@ bool Daemon::run() {
     if (!abi_.stopEvent) abi_.stopEvent = CreateEventW(NULL, FALSE, FALSE, NULL);
     u64 loadStart = GetTickCount64();
     wchar_t title[512];
-    swprintf_s(title, 512, L"%s %s", GetLogTag(), GetName());
+    // The original window shows "<description> <version>" (e.g.
+    // "Blade&Soul Lobby Daemon 0.0.210.472").
+    swprintf_s(title, 512, L"%s %s", GetDescription(), Version());
     if (abi_.console) abi_.console->SetTitle(title);
     SetState(3);
     if (!initLog()) {

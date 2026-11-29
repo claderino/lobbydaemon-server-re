@@ -53,7 +53,8 @@ void PeerConnector::Run() {
         {L"account-inventory",L"account-inventory-adress",  L"account-inventory-port",21700, true,  L"use-account-inventory"},
         {L"post-office",      L"post-office-address",       L"post-office-port",      20500, true,  NULL},
     };
-    for (int pass = 0; pass < 2 && !stop_; ++pass) {
+    // The original establishes one session per peer at startup and keeps it open.
+    for (int pass = 0; pass < 1 && !stop_; ++pass) {
         for (int i = 0; i < 3 && !stop_; ++i) {
             PeerSpec& s = specs[i];
             if (s.enabledKey && !config_->GetBool(s.enabledKey, true)) continue;
@@ -91,7 +92,8 @@ void PeerConnector::Run() {
                 blood::LogWrite(1, L"NPChannel2.cpp", 406, L"[%s], try connect success", L"np");
             Sleep(200);
         }
-        if (!stop_) Sleep(5000);
+        // Hold the peer sockets open for the daemon's lifetime (no periodic reconnect).
+        while (!stop_) Sleep(500);
     }
     WSACleanup();
 }

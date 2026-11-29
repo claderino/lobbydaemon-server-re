@@ -70,6 +70,16 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    service command → teardown on all four ports. `run_diff.ps1` runs it on freshly started
    daemons for both builds and compares the transcripts:
    `FULL CLIENT SESSION IDENTICAL (connect + hello + service + teardown)`.
+11. **Double-click console** — the original `bsConsole_sv64.dll` has the same three exports as
+    our rebuild and reproduces the window UI exactly (bottom status fields, checkbox/button
+    strip, level colors, tail scrolling, `BnS Console`/description+version title), so `build.bat`
+    ships that DLL. `tests/window_compare.ps1` runs both executables with no arguments for two
+    minutes and captures their windows (`analysis/window_*.png`); both stay alive, minimize
+    identically, and show the same UI. Startup log ordering was corrected (daemon-list,
+    game-world clusters including 7802, per-cluster wait queues, object pools, job manager,
+    season schedule, port setup). Residual idle-log volume still differs (original ~498 lines,
+    reconstruction ~339 over two minutes) because the original emits additional per-message NP
+    and account-inventory channel tracing not driven by our peer connectors.
    The remaining internal job commands were probed one valid payload at a time: manage
    cmds 5/8/11/14 and gamed 7/13 are rejected by the original with `unknown handler type`
    (`ManageChannel.cpp,115` / `GamedChannel.cpp,115`), so that rejection — implemented with the

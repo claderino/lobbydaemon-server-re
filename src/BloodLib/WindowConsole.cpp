@@ -84,9 +84,13 @@ public:
             ConsoleDll_Close(&dll_);
             return false;
         }
-        const wchar_t* name = d ? d->GetName() : L"AchievementDaemon";
-        // Title AND class name are GetName() (both "AchievementDaemon").
-        window_->Create(NULL, name, name, NULL, &ExitCallback,
+        const wchar_t* name = d ? d->GetName() : L"LobbyDaemon";
+        // The production console shows "<description> <version>" as its window title.
+        wchar_t windowTitle[256];
+        if (d) swprintf_s(windowTitle, sizeof(windowTitle)/sizeof(windowTitle[0]),
+                          L"%s %s", d->GetDescription(), d->Version());
+        else wcscpy_s(windowTitle, L"Blade&Soul Lobby Daemon 0.0.210.472");
+        window_->Create(NULL, windowTitle, name, NULL, &ExitCallback,
                         &reloadEnabled_, &shutdownEnabled_, NULL, (void*)&HookStub);
         windowThread_ = new WindowConsoleThread(this);
         ThreadManager* mgr = d ? d->Threads() : NULL;

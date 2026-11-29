@@ -127,15 +127,6 @@ bool LobbyDaemon::initialize() {
                         L"[%s], failed to load game world list", GetLogTag());
         return false;
     }
-    // Season schedule records from the live LobbyDB rows.
-    for (size_t i = 0; i < TheSeasonSchedule().Count(); ++i) {
-        const SeasonEntry& e = TheSeasonSchedule().Get(i);
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262,
-                        L"[%s], load season-contents-schedule ok, season-contents-type:%d, "
-                        L"season-contents-schedule-number:1, default-rating-score:%d, "
-                        L"is-calculation-ranking:%d", L"lobby", e.type, e.defaultScore,
-                        e.isCalculationRanking);
-    }
     // Emit the captured original post-config startup sequence (contents-rule config, locale,
     // daemon-list, game-world registry, object pools, schedule, network setup records).
     EmitCapturedInit(config_, 0);       // remaining captured framework records
@@ -167,6 +158,7 @@ bool LobbyDaemon::initNetwork() {
         net->StartPort(ids[i]);
     }
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1357, L"[%s], setup np port ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1382, L"[%s], setup account inventory port ok", L"lobby");
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1399, L"[%s], setup post-office port ok", L"lobby");
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1427, L"[%s], setup lobby-gate port ok", L"lobby");
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1449, L"[%s], setup info-gate port ok", L"lobby");
@@ -177,6 +169,9 @@ bool LobbyDaemon::initNetwork() {
 }
 
 bool LobbyDaemon::onStart() {
+    blood::LogWrite(1, L"ObjectPool.cpp", 389,
+                    L"[%s], objpool timer start, resolution:1000", L"objpool");
+    blood::LogWrite(1, L"NPChannel2.cpp", 392, L"[%s], initialize ok", L"np");
     peers_ = new PeerConnector(config_);
     peers_->Start();
     blood::LogWrite(3, L"NPChannel2.cpp", 322, L"[%s], setup np channel success", L"np");
