@@ -138,4 +138,7 @@ byte-identical to the original in the final differential run.
   machines that *initiate* those operations, plus guild, matching and mileage jobs, and the
   NP STS protocol are not.
 * Some post-config framework runtime lines differ in ordering from the original's internal
-  session/NP output; daemon-list/game-world records are now derived from live config/DB data.
+  session/NP output. Daemon-list, game-world, season-schedule, service-item candidates,
+  banned-word-filter and lobby-stats records are now emitted from live config/DB data; only
+  framework-level records (contents-rule config, locale, object pools, network setup) remain
+  as captured text.

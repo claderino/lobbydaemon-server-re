@@ -46,6 +46,11 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    `hiChhsQQiihhiQQQQQQQ;QQqCqqiQiic;` from the world row (name, usable, enterable,
    ranking flags), the `GameWorldCluster` row (public IP/port) and the gamed-list config
    (internal IP, mobile port). No hello reply is a captured constant any more.
+8. **Live startup records** — service-item candidates, banned-word-filter paths, lobby-stats
+   path/period, daemon-list entries, game-world setup and season schedule are all emitted from
+   the shipped config files and DB rows; the captured-text table now only holds the remaining
+   framework-level records (contents-rule config, locale, object-pool registrations, network
+   setup).
 7. **Service state machines** — per-session gate/game state tracks hello authentication.
    The lobby-gate wait-queue handlers (cmd 28 get-wait-info / 31 giveup-wait) look up a
    cli-session and, when none exists, reply `cmd+2` with reason 4; the "lost connection"

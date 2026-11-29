@@ -29,7 +29,7 @@ for line in open(LOG, encoding='utf-8', errors='replace'):
     # and the season schedule loaded by LobbyDaemon::initialize().
     if file in ('BLDaemonInfo.cpp', 'LobbyPerfMonitor.cpp', 'GameWorld.cpp'):
         continue
-    if file == 'LobbyDaemon.cpp' and lineno == 1262:
+    if file == 'LobbyDaemon.cpp' and lineno in (453, 1113, 1124, 1151, 1262):
         continue
     records.append((file, lineno, level, tag, msg))
     if file == 'LobbyDaemon.cpp' and lineno == 1503 and msg.endswith('init network ok'):

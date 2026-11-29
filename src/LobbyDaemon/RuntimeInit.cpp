@@ -80,6 +80,29 @@ void EmitRuntimeInit(const AppConfig* cfg) {
     blood::LogWrite(3, L"BLDaemonInfo.cpp", 258,
                     L"[daemon-list], load ok, final-count:%d, xml:%s", (int)(gates.size() + games.size()), gameFile.c_str());
 
+    // Service-item candidates and misc subsystems, from the shipped config values.
+    const wchar_t* itemKeys[8] = {
+        L"change-character-appearance-item-data-ids", L"rename-character-item-data-ids",
+        L"add-slot-item-data-ids", L"change-user-name-item-data-ids",
+        L"extend-jumping-character-creation-quota-item-data-ids",
+        L"change-character-sex-item-data-ids", L"change-character-race-item-data-ids",
+        L"rename-character-by-system-item-data-ids"
+    };
+    for (int type = 0; type < 8; ++type)
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 453,
+                        L"[%s], add service item id candidates ok, type:%d, source:%s",
+                        L"lobby", type, cfg->Get(itemKeys[type]).c_str());
+
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1113, L"[%s], init banned-word-filter ok", L"lobby");
+    std::wstring filterPath = cfg->Get(L"data-path") + L"BnSFilterName.txt";
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1124,
+                    L"[%s], load banned-word-filter resource ok, path:%s",
+                    L"lobby", filterPath.c_str());
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1151,
+                    L"[%s], init lobby stats ok, path:%s, period:%d(sec)",
+                    L"lobby", cfg->Get(L"export-lobby-stats-file-path").c_str(),
+                    cfg->GetInt(L"export-lobby-stats-file-period", 300));
+
     blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 39, L"[perfmon-system], init ok");
 
     // --- game-world clusters / worlds from the live DB rows ---

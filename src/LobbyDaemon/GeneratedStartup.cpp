@@ -34,30 +34,6 @@ void EmitCapturedInit(const AppConfig* cfg, int phase) {
         blood::LogWrite(3, L"LobbyDaemon.cpp", 975, L"[lobby], initialize locale set ok");
     }
     if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:0, source:102;106");
-    }
-    if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:1, source:105;109");
-    }
-    if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:2, source:104;108");
-    }
-    if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:3, source:110");
-    }
-    if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:4, source:111");
-    }
-    if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:5, source:112");
-    }
-    if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:6, source:113");
-    }
-    if (phase == 0) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 453, L"[lobby], add service item id candidates ok, type:7, source:114");
-    }
-    if (phase == 0) {
         blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
     }
     if (phase == 0) {
@@ -74,15 +50,6 @@ void EmitCapturedInit(const AppConfig* cfg, int phase) {
     }
     if (phase == 0) {
         blood::LogWrite(1, L"WaitQueue.cpp", 34, L"[wait-queue], init ok, capacity:5000");
-    }
-    if (phase == 0) {
-        blood::LogWrite(3, L"LobbyDaemon.cpp", 1113, L"[lobby], init banned-word-filter ok");
-    }
-    if (phase == 0) {
-        blood::LogWrite(3, L"LobbyDaemon.cpp", 1124, L"[lobby], load banned-word-filter resource ok, path:C:\\serverside_re\\lobby\\tests\\orig_run\\data\\BnSFilterName.txt");
-    }
-    if (phase == 0) {
-        blood::LogWrite(3, L"LobbyDaemon.cpp", 1151, L"[lobby], init lobby stats ok, path:C:\\serverside_re\\lobby\\tests\\orig_run\\log\\stats\\, period:300(sec)");
     }
     if (phase == 1) {
         blood::LogWrite(3, L"ObjectPool.cpp", 178, L"[objpool], initialized, initial-capacity:500000, id:1(CliSession), obj-size:2088");
