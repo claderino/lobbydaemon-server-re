@@ -9,6 +9,7 @@
 #include "Handlers.h"
 #include "WireAcks.h"
 #include "WorldInfo.h"
+#include "SeasonSchedule.h"
 #include "../BloodLib/Log.h"
 #include "../BloodLib/Session.h"
 #include <winsock2.h>
@@ -185,7 +186,7 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
                             tag_, (long long)sid, cluster, wid, ver, port);
             GameSessions()[sid].wid = wid;
             GameSessions()[sid].authed = true;
-            SendGameHelloAck(session);
+            TheSeasonSchedule().Send(session, 2);  // composed from LobbyDB season rows
             return true;
         }
         // Failure notifications from the game world: kick / create / delete / restore.

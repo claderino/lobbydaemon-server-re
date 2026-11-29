@@ -60,6 +60,35 @@ bool Db::LoadGameWorlds(WorldInfoList* out) {
     return ok;
 }
 
+bool Db::LoadSeasonSchedule(SeasonSchedule* out) {
+    if (!connected_) return false;
+    SQLHSTMT stmt = SQL_NULL_HANDLE;
+    if (SQLAllocHandle(SQL_HANDLE_STMT, dbc_, &stmt) != SQL_SUCCESS) return false;
+    SQLRETURN r = SQLExecDirectA(stmt,
+        (SQLCHAR*)"SELECT SeasonContentsType, DefaultRatingScore, IsCalculationRanking, IsActivated "
+                  "FROM dbo.SeasonContentsSchedule ORDER BY SeasonContentsType", SQL_NTS);
+    bool ok = (r == SQL_SUCCESS || r == SQL_SUCCESS_WITH_INFO);
+    if (ok) {
+        SQLLEN i1 = 0, i2 = 0, i3 = 0, i4 = 0;
+        SQLSMALLINT type = 0, ranking = 0, activated = 0;
+        SQLINTEGER score = 0;
+        SQLBindCol(stmt, 1, SQL_C_SSHORT, &type, sizeof(type), &i1);
+        SQLBindCol(stmt, 2, SQL_C_SLONG, &score, sizeof(score), &i2);
+        SQLBindCol(stmt, 3, SQL_C_SSHORT, &ranking, sizeof(ranking), &i3);
+        SQLBindCol(stmt, 4, SQL_C_SSHORT, &activated, sizeof(activated), &i4);
+        while (true) {
+            r = SQLFetch(stmt);
+            if (r == SQL_NO_DATA) break;
+            if (r != SQL_SUCCESS && r != SQL_SUCCESS_WITH_INFO) { ok = false; break; }
+            out->Add((blood::u16)type, (blood::u32)score,
+                     (blood::u8)ranking, (blood::u8)activated);
+        }
+        SQLCloseCursor(stmt);
+    }
+    SQLFreeHandle(SQL_HANDLE_STMT, stmt);
+    return ok;
+}
+
 void Db::Disconnect() {
     if (dbc_ != SQL_NULL_HANDLE) { SQLDisconnect(dbc_); SQLFreeHandle(SQL_HANDLE_DBC, dbc_); dbc_ = SQL_NULL_HANDLE; }
     if (env_ != SQL_NULL_HANDLE) { SQLFreeHandle(SQL_HANDLE_ENV, env_); env_ = SQL_NULL_HANDLE; }

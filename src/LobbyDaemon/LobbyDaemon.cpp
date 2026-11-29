@@ -9,6 +9,7 @@
 #include "GeneratedStartup.h"
 #include "RuntimeInit.h"
 #include "WorldInfo.h"
+#include "SeasonSchedule.h"
 #include "../BloodLib/Log.h"
 #include "../BloodLib/Network.h"
 #include "../BloodLib/PacketBufferHandler.h"
@@ -118,10 +119,20 @@ bool LobbyDaemon::initialize() {
                         L"[%s], failed to initialize db, dbId:%d", GetLogTag(), 1);
         return false;
     }
-    if (!db_->LoadGameWorlds(&TheWorldInfoList())) {
+    if (!db_->LoadGameWorlds(&TheWorldInfoList()) ||
+        !db_->LoadSeasonSchedule(&TheSeasonSchedule())) {
         blood::LogWrite(0, L"LobbyDaemon.cpp", 965,
                         L"[%s], failed to load game world list", GetLogTag());
         return false;
+    }
+    // Season schedule records from the live LobbyDB rows.
+    for (size_t i = 0; i < TheSeasonSchedule().Count(); ++i) {
+        const SeasonEntry& e = TheSeasonSchedule().Get(i);
+        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262,
+                        L"[%s], load season-contents-schedule ok, season-contents-type:%d, "
+                        L"season-contents-schedule-number:1, default-rating-score:%d, "
+                        L"is-calculation-ranking:%d", L"lobby", e.type, e.defaultScore,
+                        e.isCalculationRanking);
     }
     // Emit the captured original post-config startup sequence (contents-rule config, locale,
     // daemon-list, game-world registry, object pools, schedule, network setup records).

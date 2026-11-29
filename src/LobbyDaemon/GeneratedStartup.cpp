@@ -346,30 +346,6 @@ void EmitCapturedInit(const AppConfig* cfg, int phase) {
         blood::LogWrite(3, L"LobbyJob.cpp", 135, L"[job-mgr], initialize ok, hash-count:64");
     }
     if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:1, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:3, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:4, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:5, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:6, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:7, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:8, season-contents-schedule-number:1, default-rating-score:130000, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
-        blood::LogWrite(1, L"LobbyDaemon.cpp", 1262, L"[lobby], load season-contents-schedule ok, season-contents-type:9, season-contents-schedule-number:1, default-rating-score:0, is-calculation-ranking:1");
-    }
-    if (phase == 1) {
         blood::LogWrite(1, L"LobbyDaemon.cpp", 1279, L"[lobby], load current random-store-initialization-schedule ok, schedule-number:0");
     }
     if (phase == 1) {

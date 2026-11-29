@@ -113,7 +113,11 @@ Covered scenarios and byte-exact replies:
 
 The world-info replies are composed at runtime from the rows returned by
 `dbo.umsp_RetrieveGameWorldList()` (cluster 7801, world 7801, usable/enterable, name
-"Koldrak's Wrath", crowdedness 1), not from canned bytes.
+"Koldrak's Wrath", crowdedness 1), not from canned bytes. The 82-byte gamed hello reply is
+composed from `dbo.SeasonContentsSchedule` with the recovered format `hCchiQ;qi` — entries
+(type 1/3/4/5/6/7/8/9, activated 1, score 130000/0, ranking 1) and trailing `q=0,i=0`;
+the eight `LobbyDaemon.cpp,1262` startup records come from the same DB query. Both are
+byte-identical to the original in the final differential run.
 
 ## 8. RE artifacts for the command tables
 
@@ -125,8 +129,9 @@ The world-info replies are composed at runtime from the rows returned by
 
 ## 9. Known limitations
 
-* The large lobby-gate/gamed hello payloads are still captured byte-exact for the shipped
-  world data; a different DB/world set would need new captures.
+* The large lobby-gate hello payload is still a captured byte-exact constant for the shipped
+  world/mileage data; a different DB/world set would need a new capture. The gamed hello is
+  fully DB-composed.
 * Character create/delete/restore/kick **failure notifications** (gamed 16/22/25/28) and the
   wait-queue/giveup state machines (lobby-gate 28/31) are implemented; the full job state
   machines that *initiate* those operations, plus guild, matching and mileage jobs, and the

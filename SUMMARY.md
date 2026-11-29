@@ -37,14 +37,19 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    `dbo.umsp_RetrieveGameWorldList()` (`Db.cpp`), `RuntimeInit.cpp` derives the daemon-list and
    game-world startup records from the shipped XML config files and the DB rows, and
    `Peers.cpp` establishes the three outgoing peer connections.
-6. **Service state machines** — per-session gate/game state tracks hello authentication.
+6. **DB-composed hello** — the 82-byte gamed hello reply is now composed at runtime with the
+   original's format `hCchiQ;qi` from `dbo.SeasonContentsSchedule` rows (type, activated,
+   default score, calculation-ranking flag), and the eight `load season-contents-schedule ok`
+   startup records are emitted from the same rows instead of captured text. The 15-byte
+   info-gate world-info reply is likewise composed from `dbo.umsp_RetrieveGameWorldList()`.
+   Only the large lobby-gate hello payload remains a captured constant.
+7. **Service state machines** — per-session gate/game state tracks hello authentication.
    The lobby-gate wait-queue handlers (cmd 28 get-wait-info / 31 giveup-wait) look up a
    cli-session and, when none exists, reply `cmd+2` with reason 4; the "lost connection"
    notify (cmd 19) logs and produces no reply. The gamed job-failure handlers (16 kick,
    22 create-character, 25 delete-character, 28 restore-character) transition a job
    registry, log at the original file/line (`LobbyGamePacketHandler.cpp` 607/665/721/775)
-   with tag `[gamed]`, and close the session. Static captured blobs remain only for the
-   large lobby-gate/gamed hello payloads (world data captured from the oracle).
+   with tag `[gamed]`, and close the session.
 
 ## Implementation layout
 

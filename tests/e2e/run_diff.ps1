@@ -15,6 +15,10 @@ function Stop-TestDaemons {
     Start-Sleep -Seconds 1
 }
 function Start-Helpers {
+    Get-CimInstance Win32_Process -Filter "name = 'python.exe'" |
+        Where-Object { $_.CommandLine -match 'np_proxy|fake_peer' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 1
     Start-Process -FilePath $python -ArgumentList 'C:\serverside_re\accountinventory\tests\e2e\np_proxy.py',"$orig\np_capture.log" -WindowStyle Hidden | Out-Null
     Start-Process -FilePath $python -ArgumentList "$root\tests\fake_peer_ack.py",'22701',"$orig\ai_capture.log" -WindowStyle Hidden | Out-Null
     Start-Process -FilePath $python -ArgumentList "$root\tests\fake_peer_ack.py",'22900',"$orig\po_capture.log" -WindowStyle Hidden | Out-Null

@@ -5,6 +5,7 @@
 #include <sqlext.h>
 #include <string>
 #include "WorldInfo.h"
+#include "SeasonSchedule.h"
 
 namespace lobby {
 
@@ -17,6 +18,8 @@ public:
     bool IsConnected() const { return connected_; }
     // Calls dbo.umsp_RetrieveGameWorldList() and loads real cluster/world/usable rows.
     bool LoadGameWorlds(WorldInfoList* out);
+    // Loads dbo.SeasonContentsSchedule (type, score, ranking, activated).
+    bool LoadSeasonSchedule(SeasonSchedule* out);
 
 private:
     SQLHENV env_;

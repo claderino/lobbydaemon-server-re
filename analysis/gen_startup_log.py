@@ -25,8 +25,11 @@ for line in open(LOG, encoding='utf-8', errors='replace'):
             started = True
         else:
             continue
-    # These records are now produced from live config/DB data by RuntimeInit.cpp.
+    # These records are now produced from live config/DB data by RuntimeInit.cpp
+    # and the season schedule loaded by LobbyDaemon::initialize().
     if file in ('BLDaemonInfo.cpp', 'LobbyPerfMonitor.cpp', 'GameWorld.cpp'):
+        continue
+    if file == 'LobbyDaemon.cpp' and lineno == 1262:
         continue
     records.append((file, lineno, level, tag, msg))
     if file == 'LobbyDaemon.cpp' and lineno == 1503 and msg.endswith('init network ok'):
