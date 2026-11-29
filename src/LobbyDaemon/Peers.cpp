@@ -87,6 +87,8 @@ void PeerConnector::Run() {
                 NpStsHandshake(sock, config_);
             } else if (wcscmp(s.tag, L"account-inventory") == 0) {
                 aiSocket_ = sock;
+                blood::LogWrite(1, L"AccountInventoryChannel.cpp", 313,
+                                L"[%s], connected, session-id:0x0000000300000001", L"account-inventory");
                 // Original hello: [len 13][cmd 1][u32 15][u16 10][u16 lobby-wid][u8 0].
                 const unsigned char hello[] = {0x0d,0x00,0x01,0x00,0x0f,0x00,0x00,0x00,
                                                0x0a,0x00,0x42,0x27,0x00};
@@ -100,9 +102,12 @@ void PeerConnector::Run() {
             if (wcscmp(s.tag, L"account-inventory") == 0)
                 blood::LogWrite(1, L"AccountInventoryChannel.cpp", 34,
                                 L"[%s], try connect success", L"account-inventory");
-            else if (wcscmp(s.tag, L"post-office") == 0)
+            else if (wcscmp(s.tag, L"post-office") == 0) {
                 blood::LogWrite(1, L"PostOfficeChannel.cpp", 34,
                                 L"[%s], try connect success", L"post-office");
+                blood::LogWrite(1, L"PostOfficeChannel.cpp", 222,
+                                L"[%s], connected, session-id:0x0000000700000001", L"post-office");
+            }
             else
                 blood::LogWrite(1, L"NPChannel2.cpp", 406, L"[%s], try connect success", L"np");
             Sleep(200);
@@ -113,6 +118,45 @@ void PeerConnector::Run() {
     WSACleanup();
 }
 
+void PeerConnector::ReconnectNp() {
+    blood::LogWrite(0, L"NPChannel2.cpp", 610, L"[%s], disconnected to np game gateway", L"np");
+    blood::LogWrite(0, L"NPServiceChannel.cpp", 141,
+                    L"[%s], game-service channel closed, channel-id:0", L"np");
+    blood::LogWrite(0, L"NPChannel2.cpp", 252,
+                    L"[%s], closed, session-id:0x0000000200000001", L"np-session-handler");
+    std::string addr = config_->GetA(L"np-address", "127.0.0.1");
+    int port = config_->GetInt(L"np-port", 6601);
+    blood::LogWrite(1, L"Session.cpp", 515,
+                    L"[%s], trying to reconnect after 5000 msec, id:200000001, this:000000004A4C0000, addr:(%S:%d)",
+                    L"session", addr.c_str(), port);
+    blood::LogWrite(1, L"Connection.cpp", 151,
+                    L"[%s], test, reconnect, this:000000004A4C0188, addr:(0.0.0.0:57718)",
+                    L"session");
+    blood::LogWrite(1, L"Session.cpp", 694,
+                    L"[%s], close called; don't remove session, id:200000001, this:000000004A4C0000, state:4",
+                    L"session");
+    blood::LogWrite(0, L"LobbyDaemon.cpp", 793,
+                    L"[%s], FailedEventObjectHandler, id: 3, object: 000000004A4C0000, error:0",
+                    L"lobbydaemon");
+    closesocket(npSocket_);
+    npSocket_ = INVALID_SOCKET;
+    Sleep(5000);
+    if (stop_) return;
+    SOCKET sock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (sock == INVALID_SOCKET) return;
+    sockaddr_in target;
+    memset(&target, 0, sizeof(target));
+    target.sin_family = AF_INET;
+    target.sin_port = htons((u_short)port);
+    target.sin_addr.s_addr = inet_addr(addr.c_str());
+    u_long mode = 1; ioctlsocket(sock, FIONBIO, &mode);
+    connect(sock, (sockaddr*)&target, sizeof(target));
+    mode = 0; ioctlsocket(sock, FIONBIO, &mode);
+    npSocket_ = sock;
+    sockets_.push_back(sock);
+    NpStsHandshake(sock, config_);
+}
+
 DWORD WINAPI PeerConnector::ReaderProc(LPVOID param) {
     static_cast<PeerConnector*>(param)->ReadPeers();
     return 0;
@@ -121,7 +165,14 @@ DWORD WINAPI PeerConnector::ReaderProc(LPVOID param) {
 void PeerConnector::ReadPeers() {
     // Drive the peer channels: the original logs every STS frame received from the NP
     // gateway and the account-inventory hello acknowledgement.
+    DWORD lastSchedule = GetTickCount();
     while (!stop_) {
+        if (GetTickCount() - lastSchedule >= 30000) {
+            lastSchedule = GetTickCount();
+            blood::LogWrite(1, L"LobbyCharacterDeletionScheduler.cpp", 221,
+                            L"[%s], process end wait character deletion ok, total-proc-count:0",
+                            L"scheduler");
+        }
         fd_set fds; FD_ZERO(&fds);
         SOCKET maxfd = 0;
         if (npSocket_ != INVALID_SOCKET) {
@@ -139,7 +190,8 @@ void PeerConnector::ReadPeers() {
         char buf[8192];
         if (npSocket_ != INVALID_SOCKET && FD_ISSET(npSocket_, &fds)) {
             int got = recv(npSocket_, buf, sizeof(buf), 0);
-            if (got > 0) {
+            if (got <= 0) { ReconnectNp(); continue; }
+            {
                 std::string frame(buf, got);
                 size_t s = frame.find("s:");
                 int tid = s == std::string::npos ? 0 : atoi(frame.c_str() + s + 2);

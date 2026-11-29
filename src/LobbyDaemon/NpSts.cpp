@@ -62,7 +62,7 @@ bool NpStsHandshake(SOCKET sock, const AppConfig* cfg) {
 
     blood::LogWrite(1, L"NPChannel2.cpp", 458,
                     L"[%s], sts msg sent, np-tid:0, cmd:1001, type:1", L"np");
-    blood::LogWrite(1, L"NPServiceChannel.cpp", 116,
+    blood::LogWrite(3, L"NPServiceChannel.cpp", 116,
                     L"[%s], game-serivce channel connected, channel-id:0", L"np");
     blood::LogWrite(1, L"NPChannel2.cpp", 458,
                     L"[%s], sts msg sent, np-tid:1, cmd:2606, type:1", L"np");

@@ -26,6 +26,7 @@ private:
     static DWORD WINAPI ReaderProc(LPVOID param);
     void Run();
     void ReadPeers();
+    void ReconnectNp();
 };
 
 } // namespace lobby

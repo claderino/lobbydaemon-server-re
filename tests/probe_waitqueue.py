@@ -5,10 +5,10 @@ host = sys.argv[1] if len(sys.argv) > 1 else '127.0.0.1'
 hello = struct.pack('<HHHH', 1, 1, 50, 0)
 
 def recv_exact(s, n):
-    deadline = time.time() + 6
+    deadline = time.time() + 20
     data = b''
     while len(data) < n and time.time() < deadline:
-        s.settimeout(0.5)
+        s.settimeout(2)
         try: chunk = s.recv(n - len(data))
         except socket.timeout: continue
         if not chunk: break

@@ -176,6 +176,7 @@ bool LobbyDaemon::onStart() {
     peers_->Start();
     blood::LogWrite(3, L"NPChannel2.cpp", 322, L"[%s], setup np channel success", L"np");
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1868, L"[%s], start np channel ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1650, L"[%s], ready", L"lobby");
     return true;
 }
 
