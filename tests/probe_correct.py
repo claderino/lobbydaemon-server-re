@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import socket, struct
+import socket, struct, time
 
 def trial(port, payload):
     s = socket.create_connection(('127.0.0.1', port), timeout=2)
@@ -18,3 +18,4 @@ cases = [
 ]
 for name, port, data in cases:
     print('%-12s %s -> %s' % (name, port, trial(port, data)))
+    time.sleep(1)

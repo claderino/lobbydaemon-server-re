@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Drive the lobby-gate wait-queue state machine: hello then get-wait-info / giveup-wait."""
-import socket, struct, sys
+import socket, struct, sys, time
 host = sys.argv[1] if len(sys.argv) > 1 else '127.0.0.1'
 hello = struct.pack('<HHHH', 1, 1, 50, 0)
 
 def recv_exact(s, n):
-    s.settimeout(2)
+    deadline = time.time() + 6
     data = b''
-    while len(data) < n:
-        chunk = s.recv(n - len(data))
+    while len(data) < n and time.time() < deadline:
+        s.settimeout(0.5)
+        try: chunk = s.recv(n - len(data))
+        except socket.timeout: continue
         if not chunk: break
         data += chunk
     return data

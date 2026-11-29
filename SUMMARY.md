@@ -66,7 +66,15 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    `POST /Gate/RegisterService` with `Srv2GameAuction`). `tests/e2e/compare_np.py` compares the
    frames sent by both daemons through the private NP proxy, normalizing epoch/PID/length:
    `NP STS: MATCH`.
-9. **Service state machines** — per-session gate/game state tracks hello authentication.
+9. **Full client session e2e** — `tests/probe_full_session.py` drives connect → hello →
+   service command → teardown on all four ports. `run_diff.ps1` runs it on freshly started
+   daemons for both builds and compares the transcripts:
+   `FULL CLIENT SESSION IDENTICAL (connect + hello + service + teardown)`.
+   The remaining internal job commands were probed one valid payload at a time: manage
+   cmds 5/8/11/14 and gamed 7/13 are rejected by the original with `unknown handler type`
+   (`ManageChannel.cpp,115` / `GamedChannel.cpp,115`), so that rejection — implemented with the
+   exact log record and session close — is their complete observable behavior.
+10. **Service state machines** — per-session gate/game state tracks hello authentication.
    The lobby-gate wait-queue handlers (cmd 28 get-wait-info / 31 giveup-wait) look up a
    cli-session and, when none exists, reply `cmd+2` with reason 4; the "lost connection"
    notify (cmd 19) logs and produces no reply. The gamed job-failure handlers (16 kick,

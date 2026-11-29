@@ -113,6 +113,7 @@ Covered scenarios and byte-exact replies:
 | gamed logout/kick/create/delete job-init cmds 12/15/21/24 | no reply | no reply; identical log records at `LobbyGamePacketHandler.cpp` 520/578/638/694 |
 | manage cmds 5/8/11/14 (kick req, cleanup account/pc-id, retry mileage) | `ManageChannel.cpp,115` unknown handler type + session close | identical normalized log records |
 | NP STS handshake to real NP gateway (via private proxy) | Connect + RegisterService frames | `NP STS: MATCH` (`analysis/e2e_np.txt`) |
+| full client session on all four ports (connect/hello/service/teardown) | deterministic transcript | `FULL CLIENT SESSION IDENTICAL` (`analysis/e2e_session_*.txt`) |
 | rejection paths (versions/ids) | matching reason codes | matching reason codes |
 
 The world-info replies are composed at runtime from the rows returned by

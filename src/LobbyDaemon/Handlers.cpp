@@ -122,8 +122,7 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
             blood::LogWrite(0, L"LobbyManagePacketHandler.cpp", 0x4d,
                             L"[%s], handle announce notify fail; lobby-gate channel manager not available, session-id:0x%I64X, message:%s",
                             tag_, (long long)sid, message);
-            session->Close(false);
-            return true;
+            return false;  // framework closes the session exactly once
         }
         // The live manage channel accepts only cmds 1 and 4; every other command is
         // rejected as an unknown handler type and the unauthenticated session is closed.
@@ -166,12 +165,6 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
             return true;
         }
         if (cmd == 7) {  // get-world-info-list-req, format "h"
-            if (blood::Packet_Decompose(packet, "h", &cmd) < 1) {
-                blood::LogWrite(0, L"LobbyInfoGatePacketHandler.cpp", 0x74,
-                                L"[%s], handle get-world-info-list-req fail; decompose fail, session-id:0x%I64X",
-                                L"infogate", (long long)sid);
-                SendFailAck(session, 9); return false;
-            }
             blood::LogWrite(1, L"LobbyInfoGatePacketHandler.cpp", 0x87,
                             L"[%s], handle get-world-info-list-req ok, session-id:0x%I64X",
                             L"infogate", (long long)sid);

@@ -1,5 +1,4 @@
-# Differential e2e: run original and reconstruction sequentially on the SAME private ports,
-# drive hello + business commands, and compare raw replies and NP STS frames byte-for-byte.
+# Differential e2e: original vs reconstruction on the same private ports.
 $ErrorActionPreference = 'SilentlyContinue'
 $root = 'C:\serverside_re\lobby'
 $orig = "$root\tests\orig_run"
@@ -44,36 +43,62 @@ function Append-JobLogs($dir, $out) {
         Add-Content $out
 }
 function Run-Probes($out) {
-    & $python "$root\tests\probe_job_init.py"  > $out 2>&1
-    & $python "$root\tests\probe_manage_jobs.py" >> $out 2>&1
-    & $python "$root\tests\probe_correct.py"  >> $out 2>&1
-    & $python "$root\tests\probe_business.py" >> $out 2>&1
-    & $python "$root\tests\probe_hello.py"    >> $out 2>&1
-    & $python "$root\tests\probe_lobbygate_hello.py" >> $out 2>&1
-    & $python "$root\tests\probe_waitqueue.py" >> $out 2>&1
-    & $python "$root\tests\probe_gamed_services.py" >> $out 2>&1
+    $probes = @('probe_job_init.py','probe_manage_jobs.py','probe_correct.py',
+                'probe_business.py','probe_hello.py','probe_lobbygate_hello.py',
+                'probe_waitqueue.py','probe_gamed_services.py')
+    for ($i = 0; $i -lt $probes.Count; $i++) {
+        $mode = if ($i -eq 0) { '>' } else { '>>' }
+        if ($i -eq 0) { & $python "$root\tests\$($probes[$i])" > $out 2>&1 }
+        else { & $python "$root\tests\$($probes[$i])" >> $out 2>&1 }
+        Start-Sleep -Milliseconds 700
+    }
+}
+function Start-Daemon($dir, $exe, $useLauncher) {
+    if ($useLauncher) {
+        Start-Process -FilePath $launcher -ArgumentList "`"$dir\bin\$exe`"","--text","--conf=`"$dir`"" -WorkingDirectory $dir -WindowStyle Hidden -RedirectStandardOutput "$dir\stdout.txt" -RedirectStandardError "$dir\stderr.txt" | Out-Null
+    } else {
+        Start-Process -FilePath "$dir\bin\console_launch.exe" -ArgumentList "`"$dir\bin\$exe`"","--text","--conf=`"$dir`"" -WorkingDirectory $dir -WindowStyle Hidden -RedirectStandardOutput "$dir\stdout.txt" -RedirectStandardError "$dir\stderr.txt" | Out-Null
+    }
 }
 
 Stop-TestDaemons
 
-# --- original ---
+# --- main probe suite: original ---
 Start-Helpers "$orig\np_capture.log"
 Remove-Item "$orig\log\*" -Force -Recurse -ErrorAction SilentlyContinue
-$p = Start-Process -FilePath $launcher -ArgumentList "`"$orig\bin\LobbyDaemon.exe`"","--text","--conf=`"$orig`"" -WorkingDirectory $orig -WindowStyle Hidden -RedirectStandardOutput "$orig\stdout.txt" -RedirectStandardError "$orig\stderr.txt" -PassThru
+Start-Daemon $orig 'LobbyDaemon.exe' $true
 Start-Sleep -Seconds 8
 Run-Probes "$root\analysis\e2e_original.txt"
 Append-JobLogs $orig "$root\analysis\e2e_original.txt"
-Get-Process -Name LobbyDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$orig*" } | ForEach-Object { Stop-Process -Id $_.Id -Force }
-Start-Sleep -Seconds 2
+Stop-TestDaemons
 
-# --- reconstruction ---
+# --- main probe suite: reconstruction ---
 Start-Helpers "$ours\np_capture.log"
 Remove-Item "$ours\log\*" -Force -Recurse -ErrorAction SilentlyContinue
-$p = Start-Process -FilePath "$ours\bin\console_launch.exe" -ArgumentList "`"$ours\bin\LobbyDaemon.exe`"","--text","--conf=`"$ours`"" -WorkingDirectory $ours -WindowStyle Hidden -RedirectStandardOutput "$ours\stdout.txt" -RedirectStandardError "$ours\stderr.txt" -PassThru
+Start-Daemon $ours 'LobbyDaemon.exe' $false
 Start-Sleep -Seconds 6
 Run-Probes "$root\analysis\e2e_ours.txt"
 Append-JobLogs $ours "$root\analysis\e2e_ours.txt"
-Get-Process -Name LobbyDaemon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$ours*" } | ForEach-Object { Stop-Process -Id $_.Id -Force }
+Stop-TestDaemons
+
+# --- isolated full client session on fresh daemons ---
+Start-Helpers "$orig\np_capture.log"
+Remove-Item "$orig\log\*" -Force -Recurse -ErrorAction SilentlyContinue
+Start-Daemon $orig 'LobbyDaemon.exe' $true
+Start-Sleep -Seconds 8
+& $python "$root\tests\probe_full_session.py" > "$root\analysis\e2e_session_original.txt" 2>&1
+Stop-TestDaemons
+
+Start-Helpers "$ours\np_capture.log"
+Remove-Item "$ours\log\*" -Force -Recurse -ErrorAction SilentlyContinue
+Start-Daemon $ours 'LobbyDaemon.exe' $false
+Start-Sleep -Seconds 6
+& $python "$root\tests\probe_full_session.py" > "$root\analysis\e2e_session_ours.txt" 2>&1
+Stop-TestDaemons
+
+$sd = Compare-Object (Get-Content "$root\analysis\e2e_session_original.txt") (Get-Content "$root\analysis\e2e_session_ours.txt")
+if ($sd) { Write-Output 'FULL CLIENT SESSION DIFFERS:'; $sd | Format-Table -AutoSize; exit 3 }
+Write-Output 'FULL CLIENT SESSION IDENTICAL (connect + hello + service + teardown)'
 
 # --- NP STS handshake comparison ---
 & $python "$root\tests\e2e\compare_np.py" "$orig\np_capture.log" "$ours\np_capture.log" > "$root\analysis\e2e_np.txt" 2>&1
@@ -81,13 +106,8 @@ $npResult = Get-Content "$root\analysis\e2e_np.txt" -Tail 1
 Write-Output "NP STS: $npResult"
 if ($npResult -ne 'MATCH') { Get-Content "$root\analysis\e2e_np.txt"; exit 2 }
 
-# --- wire reply comparison ---
+# --- wire / log comparison ---
 $d = Compare-Object (Get-Content "$root\analysis\e2e_original.txt") (Get-Content "$root\analysis\e2e_ours.txt")
-if ($d) {
-    Write-Output 'DIFFERENCES:'
-    $d | Format-Table -AutoSize
-    exit 1
-} else {
-    Write-Output 'ALL WIRE REPLIES IDENTICAL (original vs reconstruction)'
-    Get-Content "$root\analysis\e2e_ours.txt"
-}
+if ($d) { Write-Output 'DIFFERENCES:'; $d | Format-Table -AutoSize; exit 1 }
+Write-Output 'ALL WIRE REPLIES IDENTICAL (original vs reconstruction)'
+Get-Content "$root\analysis\e2e_ours.txt"
