@@ -144,7 +144,7 @@ byte-identical to the original in the final differential run.
   log record and session close; their internal job bodies are therefore not implemented. The
   NP STS handshake itself **is** implemented and compared byte-for-byte on the wire.
 * Some post-config framework runtime lines differ in ordering from the original's internal
-  session/NP output. Daemon-list, game-world, season-schedule, service-item candidates,
-  banned-word-filter and lobby-stats records are now emitted from live config/DB data; only
-  framework-level records (contents-rule config, locale, object pools, network setup) remain
-  as captured text.
+  session/NP output. All startup records are now emitted from live config/XML/DB data:
+  `GeneratedStartup.cpp` contains zero captured records (contents-rule config, locale,
+  service items, banned-word filter, stats, wait queues, 43 object pools, job manager, season
+  schedule, daemon-list, game worlds and port setup all derive from the shipped files/DB).

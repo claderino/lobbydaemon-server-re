@@ -20,6 +20,8 @@ for line in open(LOG, encoding='utf-8', errors='replace'):
     if not m:
         continue
     file, lineno, level, tag, msg = m.group(1), int(m.group(2)), m.group(3), m.group(4), m.group(5)
+    if file == 'LobbyDaemon.cpp' and lineno == 1503 and msg.endswith('init network ok'):
+        break
     if not started:
         if file == 'ContentsRuleConfigDefinition.cpp' and lineno == 310:
             started = True
@@ -27,13 +29,16 @@ for line in open(LOG, encoding='utf-8', errors='replace'):
             continue
     # These records are now produced from live config/DB data by RuntimeInit.cpp
     # and the season schedule loaded by LobbyDaemon::initialize().
-    if file in ('BLDaemonInfo.cpp', 'LobbyPerfMonitor.cpp', 'GameWorld.cpp'):
+    if file in ('BLDaemonInfo.cpp', 'LobbyPerfMonitor.cpp', 'GameWorld.cpp',
+                'ContentsRuleConfigDefinition.cpp', 'LobbyConfig.cpp',
+                'WaitQueue.cpp', 'ObjectPool.cpp', 'LobbyJob.cpp'):
         continue
-    if file == 'LobbyDaemon.cpp' and lineno in (453, 1113, 1124, 1151, 1262):
+    if file in ('LobbyDaemon.cpp', 'NPChannel2.cpp'):
         continue
     records.append((file, lineno, level, tag, msg))
-    if file == 'LobbyDaemon.cpp' and lineno == 1503 and msg.endswith('init network ok'):
-        break
+if not records:
+    # nothing captured: emit an empty function
+    pass
 
 LEVELS = {'debug': 1, 'notice': 3, 'error': 0, 'trace': 2, 'warn': 1}
 

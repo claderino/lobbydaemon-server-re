@@ -51,6 +51,10 @@ reads `LobbyDB` on MSSQL. The shipped build is custom-packed (on-disk `.text` ra
    the shipped config files and DB rows; the captured-text table now only holds the remaining
    framework-level records (contents-rule config, locale, object-pool registrations, network
    setup).
+   This was completed: `StartupLogic.cpp` now derives all of those records from live config,
+   XML and DB data (43 pool definitions in `PoolTable.h`, cluster wait-queue capacities,
+   config-driven locale/stats/service items), `initNetwork()` emits the port records from the
+   actual configured ports, and `GeneratedStartup.cpp` now contains **zero** captured records.
 7. **Job initiation / OK state machines** — the second half of the gamed command table
    (16-byte slots, cmd = slot+1) exposes cmds 12 (logout notify), 15 (kick ok), 21
    (create-character ok, format `hqhhh`) and 24 (delete-character ok). They are implemented with

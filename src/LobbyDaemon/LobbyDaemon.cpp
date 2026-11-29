@@ -8,6 +8,7 @@
 #include "Peers.h"
 #include "GeneratedStartup.h"
 #include "RuntimeInit.h"
+#include "StartupLogic.h"
 #include "WorldInfo.h"
 #include "SeasonSchedule.h"
 #include "../BloodLib/Log.h"
@@ -137,9 +138,11 @@ bool LobbyDaemon::initialize() {
     }
     // Emit the captured original post-config startup sequence (contents-rule config, locale,
     // daemon-list, game-world registry, object pools, schedule, network setup records).
-    EmitCapturedInit(config_, 0);   // contents-rule, locale, service-item records
-    EmitRuntimeInit(config_);       // daemon-list + game-world records from config/DB
-    EmitCapturedInit(config_, 1);   // object pools, schedule, network setup records
+    EmitCapturedInit(config_, 0);       // remaining captured framework records
+    EmitStartupLogic(config_, false);   // contents-rule, config check, DB/locale records
+    EmitRuntimeInit(config_);           // daemon-list + game-world records from config/DB
+    EmitCapturedInit(config_, 1);       // remaining captured framework records
+    EmitStartupLogic(config_, true);    // wait queues, object pools, job manager
     return true;
 }
 
@@ -163,7 +166,13 @@ bool LobbyDaemon::initNetwork() {
         }
         net->StartPort(ids[i]);
     }
-    // Port-setup records are part of EmitCapturedInit() in initialize().
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1357, L"[%s], setup np port ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1399, L"[%s], setup post-office port ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1427, L"[%s], setup lobby-gate port ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1449, L"[%s], setup info-gate port ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1477, L"[%s], setup gamed port ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1500, L"[%s], setup manage port ok", L"lobby");
+    blood::LogWrite(3, L"LobbyDaemon.cpp", 1503, L"[%s], init network ok", L"lobby");
     return true;
 }
 

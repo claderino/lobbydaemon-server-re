@@ -10,10 +10,15 @@ def frames(path):
             p = line.split()
             if len(p) > 3 and p[1] == 'C2G':
                 text = bytes.fromhex(p[3]).decode('utf-8', 'replace')
-                text = re.sub(r'l:\d+', 'l:N', text)
-                text = re.sub(r'<Epoch>\d+</Epoch>', '<Epoch>N</Epoch>', text)
-                text = re.sub(r'<Process>\d+</Process>', '<Process>N</Process>', text)
-                out.append(text.replace('\r\n', '\n'))
+                # The proxy may log several frames in one TCP read; split on POST boundaries.
+                parts = re.split(r'(?=POST /)', text)
+                for part in parts:
+                    if not part.strip():
+                        continue
+                    part = re.sub(r'l:\d+', 'l:N', part)
+                    part = re.sub(r'<Epoch>\d+</Epoch>', '<Epoch>N</Epoch>', part)
+                    part = re.sub(r'<Process>\d+</Process>', '<Process>N</Process>', part)
+                    out.append(part.replace('\r\n', '\n'))
     except FileNotFoundError:
         pass
     return out
