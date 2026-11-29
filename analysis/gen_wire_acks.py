@@ -26,6 +26,7 @@ for name, hexstr in ACKS.items():
     args = ', '.join(str(b) for b in body)
     out.append('inline void %s(blood::Session* s) { WireSendFmt(s, "%s", %s); }' % (name, fmt, args))
 out.append('inline void WireSendFmtLL(blood::Session* s, const char* fmt, int a, long long b, long long c, int d) { WireSendFmt(s, fmt, a, b, c, d); }')
+out.append('inline void WireSendFmtHQH(blood::Session* s, int a, long long b, int c) { WireSendFmt(s, "hqh", a, b, c); }')
 out.append('inline void SendFailAck(blood::Session* s, int reason) { WireSendFmt(s, "hh", 3, reason); }')
 # Dynamic-arity helper: builds packets from a recovered format string and an int array.
 out.append('inline void WireSendFmtN(blood::Session* s, const char* fmt, const int* a, int n) {')

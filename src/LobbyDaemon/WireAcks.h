@@ -11,6 +11,7 @@ inline void SendInfoGateHelloAck(blood::Session* s) { WireSendFmt(s, "cccccccccc
 inline void SendLobbyGateHelloAck(blood::Session* s) { WireSendFmt(s, "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", 2, 0, 75, 0, 0, 0, 1, 0, 121, 30, 121, 30, 15, 0, 75, 0, 111, 0, 108, 0, 100, 0, 114, 0, 97, 0, 107, 0, 39, 0, 115, 0, 32, 0, 87, 0, 114, 0, 97, 0, 116, 0, 104, 0, 1, 1, 172, 17, 86, 194, 127, 0, 0, 1, 116, 39, 134, 78, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 inline void SendGameHelloAck(blood::Session* s) { WireSendFmt(s, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", 2, 0, 8, 0, 1, 1, 0, 208, 251, 1, 0, 1, 3, 1, 0, 208, 251, 1, 0, 1, 4, 1, 0, 208, 251, 1, 0, 1, 5, 1, 0, 0, 0, 0, 0, 1, 6, 1, 0, 0, 0, 0, 0, 1, 7, 1, 0, 208, 251, 1, 0, 1, 8, 1, 0, 208, 251, 1, 0, 1, 9, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 inline void WireSendFmtLL(blood::Session* s, const char* fmt, int a, long long b, long long c, int d) { WireSendFmt(s, fmt, a, b, c, d); }
+inline void WireSendFmtHQH(blood::Session* s, int a, long long b, int c) { WireSendFmt(s, "hqh", a, b, c); }
 inline void SendFailAck(blood::Session* s, int reason) { WireSendFmt(s, "hh", 3, reason); }
 inline void WireSendFmtN(blood::Session* s, const char* fmt, const int* a, int n) {
     switch (n) {

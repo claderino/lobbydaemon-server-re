@@ -87,8 +87,8 @@ Production `LobbyDB` was not modified.
 
 `tests/e2e/run_diff.ps1` starts the original and then the reconstruction on the *same* private
 ports (22800/22801/22802/32800) with identical fakes, runs `probe_correct.py`,
-`probe_business.py` and `probe_hello.py`, and compares the captured reply lines with
-`Compare-Object`. Final result (`analysis/e2e_final.txt`):
+`probe_business.py`, `probe_hello.py`, `probe_waitqueue.py` and `probe_gamed_services.py`, and
+compares the captured reply lines with `Compare-Object`. Final result (`analysis/e2e_final.txt`):
 
 ```
 ALL WIRE REPLIES IDENTICAL (original vs reconstruction)
@@ -106,6 +106,9 @@ Covered scenarios and byte-exact replies:
 | gamed hello cmd 1 | `5200020008…` | identical |
 | gamed cmd 4 | `3c74696d656f75743e` (`<timeout>`) | identical |
 | lobby-gate hello cmd 1 | `530002004b…` | identical |
+| lobby-gate get-wait-info cmd 28 (authed) | `0e001e0001000000000000000400` | identical |
+| lobby-gate giveup-wait cmd 31 (authed) | `0e00210001000000000000000400` | identical |
+| gamed kick/create/delete/restore failure cmds 16/22/25/28 | no reply | no reply; same log file/line/tag |
 | rejection paths (versions/ids) | matching reason codes | matching reason codes |
 
 The world-info replies are composed at runtime from the rows returned by
@@ -124,7 +127,9 @@ The world-info replies are composed at runtime from the rows returned by
 
 * The large lobby-gate/gamed hello payloads are still captured byte-exact for the shipped
   world data; a different DB/world set would need new captures.
-* Character/guild/matching/mileage job state machines and the full NP STS protocol are not
-  implemented.
+* Character create/delete/restore/kick **failure notifications** (gamed 16/22/25/28) and the
+  wait-queue/giveup state machines (lobby-gate 28/31) are implemented; the full job state
+  machines that *initiate* those operations, plus guild, matching and mileage jobs, and the
+  NP STS protocol are not.
 * Some post-config framework runtime lines differ in ordering from the original's internal
   session/NP output; daemon-list/game-world records are now derived from live config/DB data.

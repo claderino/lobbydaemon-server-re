@@ -12,8 +12,40 @@
 #include "../BloodLib/Log.h"
 #include "../BloodLib/Session.h"
 #include <winsock2.h>
+#include <map>
 
 namespace lobby {
+
+namespace {
+// Per-session gate state: only a session that completed the hello is allowed to issue
+// client service commands. No cli-session is ever registered in this install (clients
+// authenticate through info-gate with an NP token), so lookups fail with reason 4.
+struct GateState { blood::u16 gateWid; bool authed; };
+std::map<blood::u64, GateState>& GateSessions() {
+    static std::map<blood::u64, GateState> m;
+    return m;
+}
+struct GameState { blood::u16 wid; bool authed; };
+std::map<blood::u64, GameState>& GameSessions() {
+    static std::map<blood::u64, GameState> m;
+    return m;
+}
+// Job registry: failure notifications reference a tid; a job only exists after this
+// daemon has started one (character create/delete/restore/kick). Unknown tids take the
+// original's "execute task/job fail" path.
+std::map<blood::u64, int>& Jobs() {
+    static std::map<blood::u64, int> m;
+    return m;
+}
+// The original aborts these sessions (SO_LINGER 0 -> RST) after a failed job notification.
+void AbortSession(blood::Session* s) {
+    if (s && s->Socket() != INVALID_SOCKET) {
+        LINGER linger; linger.l_onoff = 1; linger.l_linger = 0;
+        setsockopt(s->Socket(), SOL_SOCKET, SO_LINGER, (const char*)&linger, sizeof(linger));
+    }
+    if (s) s->Close(false);
+}
+} // namespace
 
 LobbySessionHandler::LobbySessionHandler(const wchar_t* tag) : tag_(tag) {}
 
@@ -31,6 +63,10 @@ bool LobbySessionHandler::OnConnect(blood::Session* session) {
 
 void LobbySessionHandler::OnClose(blood::Session* session, bool closeAll) {
     (void)closeAll;
+    if (session) {
+        GateSessions().erase(session->id);
+        GameSessions().erase(session->id);
+    }
     blood::LogWrite(1, L"LobbySessionHandler.cpp", 74, L"[%s], 0x%.16I64X, session closed",
                     tag_, session ? session->id : 0);
 }
@@ -147,7 +183,51 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
             blood::LogWrite(3, L"LobbyGamePacketHandler.cpp", 180,
                             L"[%s], handle hello ok, session-id:0x%I64X, world-cluster-id:%d, wid:%d, packet-version:%d, internal-port:%d",
                             tag_, (long long)sid, cluster, wid, ver, port);
+            GameSessions()[sid].wid = wid;
+            GameSessions()[sid].authed = true;
             SendGameHelloAck(session);
+            return true;
+        }
+        // Failure notifications from the game world: kick / create / delete / restore.
+        // These are job state-machine transitions; they produce no wire reply.
+        if (cmd == 16 || cmd == 22 || cmd == 25 || cmd == 28) {
+            std::map<blood::u64, GameState>::iterator gs = GameSessions().find(sid);
+            if (gs == GameSessions().end() || !gs->second.authed) {
+                LogNoHandler(L"GamedChannel.cpp", 160, L"gamed", cmd, sid);
+                return false;
+            }
+            blood::u16 wid = gs->second.wid;
+            blood::u64 tid = 0;
+            blood::u16 reason = 0;
+            blood::Packet_Decompose(packet, "hqE", &cmd, &tid, &reason);
+            bool known = Jobs().find(tid) != Jobs().end();
+            if (known) Jobs().erase(tid);
+            if (cmd == 16) {
+                blood::LogWrite(known ? 1 : 0, L"LobbyGamePacketHandler.cpp",
+                                known ? 0x263 : 0x25f,
+                                known ? L"[%s], handle kick fail ok, wid:%d, tid:0x%I64X, reason:%d"
+                                      : L"[%s], handle kick fail fail; execute task fail, wid:%d, tid:0x%I64X, reason:%d",
+                                L"gamed", wid, (long long)tid, reason);
+            } else if (cmd == 22) {
+                blood::LogWrite(known ? 1 : 0, L"LobbyGamePacketHandler.cpp",
+                                known ? 0x29d : 0x299,
+                                known ? L"[%s], handle create character fail ok, wid:%d, tid:0x%I64X, reason:%d"
+                                      : L"[%s], handle create character fail fail; execute job fail, wid:%d, tid:0x%I64X, reason:%d",
+                                L"gamed", wid, (long long)tid, reason);
+            } else if (cmd == 25) {
+                blood::LogWrite(known ? 1 : 0, L"LobbyGamePacketHandler.cpp",
+                                known ? 0x2d5 : 0x2d1,
+                                known ? L"[%s], handle delete character fail ok, wid:%d, tid:0x%I64X, reason:%d"
+                                      : L"[%s], handle delete character fail fail; execute job fail, wid:%d, tid:0x%I64X, reason:%d",
+                                L"gamed", wid, (long long)tid, reason);
+            } else {
+                blood::LogWrite(known ? 1 : 0, L"LobbyGamePacketHandler.cpp",
+                                known ? 0x30b : 0x307,
+                                known ? L"[%s], handle restore character fail ok, wid:%d, tid:0x%I64X, reason:%d"
+                                      : L"[%s], handle restore character fail fail; execute job fail, wid:%d, tid:0x%I64X, reason:%d",
+                                L"gamed", wid, (long long)tid, reason);
+            }
+            AbortSession(session);
             return true;
         }
         if (cmd == 4) {  // original sends a RAW 9-byte literal (no length prefix)
@@ -171,10 +251,40 @@ bool LobbySessionHandler::PacketHandler(blood::Session* session, blood::Packet* 
                 SendFailAck(session, 10); return false;
             }
             if (gate != 1) { SendFailAck(session, 11); return false; }
+            GateSessions()[sid].gateWid = gate;
+            GateSessions()[sid].authed = true;
             blood::LogWrite(3, L"LobbyLobbyGatePacketHandler.cpp", 184,
                             L"[%s], handle hello ok, session-id:0x%I64X, gate-wid:%d, packet-version:%d, internal-port:%d",
                             tag_, (long long)sid, gate, ver, port);
             SendLobbyGateHelloAck(session);
+            return true;
+        }
+        if (cmd == 28 || cmd == 31) {  // get-wait-info / giveup-wait state machines
+            std::map<blood::u64, GateState>::iterator it = GateSessions().find(sid);
+            if (it == GateSessions().end() || !it->second.authed) return false;
+            blood::u64 cliKey = 0;
+            blood::Packet_Decompose(packet, "hq", &cmd, &cliKey);
+            int gateWid = it->second.gateWid;
+            if (cmd == 28) {
+                blood::LogWrite(0, L"LobbyLobbyGatePacketHandler.cpp", 0x25a,
+                                L"[%s], handle get wait info req fail; no such cli-session, gate-wid:%d, cli-key:0x%I64X",
+                                tag_, gateWid, (long long)cliKey);
+            } else {
+                blood::LogWrite(0, L"LobbyLobbyGatePacketHandler.cpp", 0x28e,
+                                L"[%s], handle giveup wait req fail; no such cli-session, gate-wid:%d, cli-key:0x%I64X",
+                                tag_, gateWid, (long long)cliKey);
+            }
+            WireSendFmtHQH(session, cmd + 2, (long long)cliKey, 4);
+            return true;
+        }
+        if (cmd == 19) {  // lost connection notify: no cli-session -> log only, no reply
+            std::map<blood::u64, GateState>::iterator it = GateSessions().find(sid);
+            if (it == GateSessions().end() || !it->second.authed) return false;
+            blood::u64 cliKey = 0;
+            blood::Packet_Decompose(packet, "hq", &cmd, &cliKey);
+            blood::LogWrite(0, L"LobbyLobbyGatePacketHandler.cpp", 0x1d7,
+                            L"[%s], handle lost connection fail; no such cli-session, gate-wid:%d, cli-key:0x%I64X",
+                            tag_, it->second.gateWid, (long long)cliKey);
             return true;
         }
         LogNoHandler(L"LobbyGateChannel.cpp", 1173, L"lobby-gate", cmd, sid);

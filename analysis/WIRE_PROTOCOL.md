@@ -18,6 +18,16 @@ Recovered handler wire formats include `hs` (announce notify), `hqqo`/`hqqE`
 (auth-token request/reply), `h` (get-world-info-list request), and `hiChhQ;`
 (world-info-list reply composition).
 
+## Service state machines observed on the wire
+
+* lobby-gate 28 (get-wait-info) / 31 (giveup-wait): require a completed hello; with no
+  registered cli-session the original replies `cmd+2` (30 / 33), `u64 cli-key`, `u16 reason=4`:
+  `0e001e0001000000000000000400` and `0e00210001000000000000000400`.
+* lobby-gate 19 (lost-connection notify): log only, no reply.
+* gamed 16/22/25/28 (kick / create-character / delete-character / restore-character failure):
+  `u64 tid`, `u32 reason`; no wire reply, job state transition plus log at
+  `LobbyGamePacketHandler.cpp` lines 607/665/721/775 (`[gamed]` tag).
+
 ## Hello (cmd=1) layouts and success replies
 
 ### manage (31800)
