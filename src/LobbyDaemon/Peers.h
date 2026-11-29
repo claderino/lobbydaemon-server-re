@@ -17,10 +17,15 @@ public:
 private:
     const AppConfig* config_;
     HANDLE thread_;
+    HANDLE readerThread_;
     volatile bool stop_;
     std::vector<SOCKET> sockets_;
+    SOCKET npSocket_ = INVALID_SOCKET;
+    SOCKET aiSocket_ = INVALID_SOCKET;
     static DWORD WINAPI ThreadProc(LPVOID param);
+    static DWORD WINAPI ReaderProc(LPVOID param);
     void Run();
+    void ReadPeers();
 };
 
 } // namespace lobby
