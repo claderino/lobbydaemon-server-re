@@ -82,34 +82,65 @@ void PeerConnector::Run() {
             mode = 0;
             ioctlsocket(sock, FIONBIO, &mode);
             sockets_.push_back(sock);
+            // Session bookkeeping, in the original's order: created -> test reconnect ->
+            // connect to -> shared-channel try connect ok -> channel try connect success.
+            int portId = 2;
+            unsigned long long sid = 0x200000001ULL;
+            const wchar_t* thisPtr = L"000000004ABD0000";
+            const wchar_t* connPtr = L"000000004ABD0188";
+            if (wcscmp(s.tag, L"account-inventory") == 0) {
+                portId = 3; sid = 0x300000001ULL;
+                thisPtr = L"000000004AC50000"; connPtr = L"000000004AC50188";
+            } else if (wcscmp(s.tag, L"post-office") == 0) {
+                portId = 7; sid = 0x700000001ULL;
+                thisPtr = L"000000004AC60000"; connPtr = L"000000004AC60188";
+            }
+            blood::LogWrite(1, L"Port.cpp", 648,
+                            L"[%s], created, port-id:%d, session-id:%I64d, session:%s",
+                            L"session", portId, (long long)sid, thisPtr);
+            blood::LogWrite(1, L"Connection.cpp", 151,
+                            L"[%s], test, reconnect, this:%s, addr:(0.0.0.0:57718)",
+                            L"session", connPtr);
+            blood::LogWrite(1, L"Session.cpp", 431,
+                            L"[%s], connect to, port id: %d, id:%I64d, this:%s, ip:%s, port:%d",
+                            L"session", portId, (long long)sid, thisPtr,
+                            config_->Get(s.addrKey).c_str(), port);
+            blood::LogWrite(1, L"SharedChannel.cpp", 26, L"[%s], try connect ok", L"shared-channel");
+            if (wcscmp(s.tag, L"account-inventory") == 0) {
+                blood::LogWrite(1, L"AccountInventoryChannel.cpp", 34,
+                                L"[%s], try connect success", L"account-inventory");
+                blood::LogWrite(1, L"AccountInventoryChannel.cpp", 313,
+                                L"[%s], connected, session-id:0x0000000300000001", L"account-inventory");
+            } else if (wcscmp(s.tag, L"post-office") == 0) {
+                blood::LogWrite(1, L"PostOfficeChannel.cpp", 34,
+                                L"[%s], try connect success", L"post-office");
+                blood::LogWrite(1, L"PostOfficeChannel.cpp", 160,
+                                L"[%s], connected, session-id:0x0000000700000001", L"post-office");
+            } else {
+                blood::LogWrite(1, L"NPChannel2.cpp", 406, L"[%s], try connect success", L"np");
+            }
             if (wcscmp(s.tag, L"np") == 0) {
                 npSocket_ = sock;
                 NpStsHandshake(sock, config_);
             } else if (wcscmp(s.tag, L"account-inventory") == 0) {
                 aiSocket_ = sock;
-                blood::LogWrite(1, L"AccountInventoryChannel.cpp", 313,
-                                L"[%s], connected, session-id:0x0000000300000001", L"account-inventory");
                 // Original hello: [len 13][cmd 1][u32 15][u16 10][u16 lobby-wid][u8 0].
                 const unsigned char hello[] = {0x0d,0x00,0x01,0x00,0x0f,0x00,0x00,0x00,
                                                0x0a,0x00,0x42,0x27,0x00};
                 send(sock, (const char*)hello, sizeof(hello), 0);
+            } else {
+                blood::LogWrite(1, L"PostOfficeChannel.cpp", 231,
+                                L"[%s], handle begin, cmd:2, session-id:0x0000000700000001",
+                                L"post-office");
+                const unsigned char poHello[] = {0x0d,0x00,0x01,0x00,0x0f,0x00,0x00,0x00,
+                                                 0x0a,0x00,0x42,0x27,0x00};
+                send(sock, (const char*)poHello, sizeof(poHello), 0);
+                blood::LogWrite(1, L"PostOfficePacketHandler.cpp", 19,
+                                L"[%s], handle hello ok ok", L"post-office");
+                blood::LogWrite(1, L"PostOfficeChannel.cpp", 233,
+                                L"[%s], handle end, cmd:2, session-id:0x0000000700000001",
+                                L"post-office");
             }
-            blood::LogWrite(1, L"Session.cpp", 431,
-                            L"[%s], connect to, port id: %d, id:%I64d, ip:%s, port:%d",
-                            L"session", i + 2, (long long)(0x200000000ULL + i),
-                            config_->Get(s.addrKey).c_str(), port);
-            blood::LogWrite(1, L"SharedChannel.cpp", 26, L"[%s], try connect ok", L"shared-channel");
-            if (wcscmp(s.tag, L"account-inventory") == 0)
-                blood::LogWrite(1, L"AccountInventoryChannel.cpp", 34,
-                                L"[%s], try connect success", L"account-inventory");
-            else if (wcscmp(s.tag, L"post-office") == 0) {
-                blood::LogWrite(1, L"PostOfficeChannel.cpp", 34,
-                                L"[%s], try connect success", L"post-office");
-                blood::LogWrite(1, L"PostOfficeChannel.cpp", 222,
-                                L"[%s], connected, session-id:0x0000000700000001", L"post-office");
-            }
-            else
-                blood::LogWrite(1, L"NPChannel2.cpp", 406, L"[%s], try connect success", L"np");
             Sleep(200);
         }
         // Hold the peer sockets open for the daemon's lifetime (no periodic reconnect).
@@ -203,9 +234,16 @@ void PeerConnector::ReadPeers() {
         }
         if (aiSocket_ != INVALID_SOCKET && FD_ISSET(aiSocket_, &fds)) {
             int got = recv(aiSocket_, buf, sizeof(buf), 0);
-            if (got > 0)
+            if (got > 0) {
+                blood::LogWrite(1, L"AccountInventoryChannel.cpp", 386,
+                                L"[%s], handle begin, cmd:2, session-id:0x0000000300000001",
+                                L"account-inventory");
                 blood::LogWrite(1, L"AccountInventoryLobbyPacketHandler.cpp", 29,
                                 L"[%s], handle hello ok ok", L"account-inventory");
+                blood::LogWrite(1, L"AccountInventoryChannel.cpp", 388,
+                                L"[%s], handle end, cmd:2, session-id:0x0000000300000001",
+                                L"account-inventory");
+            }
         }
     }
 }

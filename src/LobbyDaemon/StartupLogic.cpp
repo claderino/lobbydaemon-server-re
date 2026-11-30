@@ -36,6 +36,7 @@ void EmitStartupLogic(const AppConfig* cfg, bool late) {
         blood::LogWrite(1, L"LobbyDaemon.cpp", 1279,
                         L"[%s], load current random-store-initialization-schedule ok, schedule-number:0",
                         L"lobby");
+        blood::LogWrite(3, L"NPChannel2.cpp", 322, L"[%s], setup np channel success", L"np");
         return;
     }
     // Contents-rule config (shipped XML next to the executable's root path).

@@ -174,8 +174,12 @@ bool LobbyDaemon::onStart() {
     blood::LogWrite(1, L"NPChannel2.cpp", 392, L"[%s], initialize ok", L"np");
     peers_ = new PeerConnector(config_);
     peers_->Start();
-    blood::LogWrite(3, L"NPChannel2.cpp", 322, L"[%s], setup np channel success", L"np");
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1868, L"[%s], start np channel ok", L"lobby");
+    blood::LogWrite(1, L"LobbyCharacterDeletionScheduler.cpp", 55,
+                    L"[%s], start character deletion scheduler ok, period:30000, concurrent-processing-count:50",
+                    L"scheduler");
+    blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 64,
+                    L"[%s], start ok, update-period:1000(msec)", L"perfmon-system");
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1650, L"[%s], ready", L"lobby");
     return true;
 }

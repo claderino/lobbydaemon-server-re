@@ -94,8 +94,6 @@ void EmitRuntimeInit(const AppConfig* cfg) {
                     L"[daemon-list], load ok, final-count:%d, xml:%s", (int)(gates.size() + games.size()), gameFile.c_str());
 
     blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 39, L"[perfmon-system], init ok");
-    blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 64,
-                    L"[%s], start ok, update-period:1000(msec)", L"perfmon-system");
 
     // --- game-world clusters from the live DB rows, each with three wait queues ---
     WorldInfoList& worlds = TheWorldInfoList();
@@ -133,9 +131,6 @@ void EmitRuntimeInit(const AppConfig* cfg) {
                     cfg->GetInt(L"reserved-game-world-wid-range-min", 1),
                     cfg->GetInt(L"reserved-game-world-wid-range-max", 9999));
 
-    blood::LogWrite(1, L"LobbyCharacterDeletionScheduler.cpp", 55,
-                    L"[%s], start character deletion scheduler ok, period:30000, concurrent-processing-count:50",
-                    L"scheduler");
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1113, L"[%s], init banned-word-filter ok", L"lobby");
     std::wstring filterPath = cfg->Get(L"data-path") + L"BnSFilterName.txt";
     blood::LogWrite(3, L"LobbyDaemon.cpp", 1124,
