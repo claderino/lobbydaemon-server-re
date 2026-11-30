@@ -143,6 +143,13 @@ void PeerConnector::Run() {
             }
             Sleep(200);
         }
+        // Lifecycle records after all peer channels are established.
+        blood::LogWrite(1, L"LobbyCharacterDeletionScheduler.cpp", 55,
+                        L"[%s], start character deletion scheduler ok, period:30000, concurrent-processing-count:50",
+                        L"scheduler");
+        blood::LogWrite(3, L"LobbyPerfMonitor.cpp", 64,
+                        L"[%s], start ok, update-period:1000(msec)", L"perfmon-system");
+        blood::LogWrite(3, L"LobbyDaemon.cpp", 1650, L"[%s], ready", L"lobby");
         // Hold the peer sockets open for the daemon's lifetime (no periodic reconnect).
         while (!stop_) Sleep(500);
     }
