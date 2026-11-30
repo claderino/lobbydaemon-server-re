@@ -138,11 +138,12 @@ scenarios (`analysis/e2e_final.txt`). See `analysis/verification.md` for details
 ## Scope decisions
 
 Recovered and implemented: command dispatch for manage/info-gate/gamed/lobby-gate, the
-announce-notify and auth-token handlers, DB-backed world-info-list composition (hello and
-get-world-info-list), config-driven daemon-list/game-world initialization, and all peer
-connections. The remaining large hello payloads (lobby-gate/gamed) and the deep job state
-machines (character creation/deletion, guild, matching, mileage, full NP protocol) are not
-implemented; the shipped world data makes those captured replies exact for this install.
+announce-notify and auth-token handlers, DB-backed world-info-list and season-schedule
+composition (all four hello replies), config-driven daemon-list/game-world/object-pool
+initialization, all peer connections including the NP STS handshake and per-message channel
+records, and the double-click console UI (original `bsConsole_sv64.dll`). The internal job
+bodies for guild, matching, mileage and the full NP service protocol are not implemented:
+probing proved those commands are rejected on this install's live ports. See `TODO.md`.
 The shared framework supplies IOCP/packet/log infrastructure, not the original's object pools.
 
 ## Safety

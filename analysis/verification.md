@@ -114,7 +114,7 @@ Covered scenarios and byte-exact replies:
 | manage cmds 5/8/11/14 (kick req, cleanup account/pc-id, retry mileage) | `ManageChannel.cpp,115` unknown handler type + session close | identical normalized log records |
 | NP STS handshake to real NP gateway (via private proxy) | Connect + RegisterService frames | `NP STS: MATCH` (`analysis/e2e_np.txt`) |
 | full client session on all four ports (connect/hello/service/teardown) | deterministic transcript | `FULL CLIENT SESSION IDENTICAL` (`analysis/e2e_session_*.txt`) |
-| double-click window after 2 min idle | both alive, same 1024×480 title/controls/colors/tail | screenshots `analysis/window_original.png` / `window_ours.png`; normalized startup logs align through line 299, total lines 498 vs 339 (residual NP/AI channel tracing not emitted by our peer connectors) |
+| double-click window after 2 min idle | both alive, same 1024×480 title/controls/colors/tail | screenshots `analysis/window_original.png` / `window_ours.png`; normalized startup logs align through line ~320, total lines 499 vs 494 (residue is thread interleaving and pointer-shaped text) |
 | rejection paths (versions/ids) | matching reason codes | matching reason codes |
 
 The world-info replies are composed at runtime from the rows returned by
